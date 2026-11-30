@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -234,7 +234,7 @@ network — in a way that persists past the evaluation and sets the run apart fr
 construct never ran.</p>
 <p>Bridger’s built-in effect is mutation. A program changes state by writing a value to a memory cell
 with <code>r := e</code>, and that cell’s contents are what a later read observes; the cell and the assignment
-that writes it are the subject of the <a href="mutation.html">next chapter</a><!-- xref:mutation.md -->. Bridger
+that writes it are the subject of the <a href="mutation.html">next chapter</a>. Bridger
 also includes built-in functions for printing and reading primitive values; however, Bridger does
 not support reading or writing to files and network connections. This part focuses on creating,
 modifying, and reading mutable memory cells and the control flow required to compute using these
@@ -324,11 +324,11 @@ and extends the environment over the rest of the block, exactly as
 expressions, they are evaluated by the same arms that handle <code>2 + 2</code>, and the evaluator needs no
 second traversal for a category of forms that produce no value. Drawing the line low collapses two
 kinds of evaluation into one.</p>
-<p>The same economy reaches the type checker in Part VI<!-- xref:../types/type-checker.md -->: one
+<p>The same economy reaches the type checker in <a href="../types/type-checker.html">Part VI</a>: one
 judgment <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span> assigns a type to every form, with the effectful ones typed <code>()</code>,
 where a language with a statement category needs a second judgment for the forms that have no type
 to assign. Collecting the rules this part contributes is the work of
-<a href="../milestones/m3.html">Milestone M3</a><!-- xref:../milestones/m3.md -->.</p>
+<a href="../milestones/m3.html">Milestone M3</a>.</p>
 <h2 id="the-design-space"><a class="header" href="#the-design-space">The design space</a></h2>
 <p>C and Java keep the Algol 60 boundary. An <code>if</code> is a statement with no value, so choosing <em>between
 two values</em> calls for a separate expression-level form, the conditional operator <code>c ? a : b</code>; the

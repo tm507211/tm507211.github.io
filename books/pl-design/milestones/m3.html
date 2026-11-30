@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -334,7 +334,7 @@ This is the <em>second</em> variant of <code>Control</code>, beside the <code>Co
 the body carries straight out of the host <code>loop</code>, which is what abandons the remaining iterations.</li>
 </ul>
 <p>At this milestone a <code>return</code> has no enclosing function to catch it — that boundary arrives with
-<a href="../functions/functions.html">functions in Part V</a><!-- xref:../functions/functions.md -->. Reaching a
+<a href="../functions/functions.html">functions in Part V</a>. Reaching a
 <code>return</code> where none is allowed is ruled out before the program runs, so the evaluator’s job is only
 to raise the channel; nothing in this milestone catches it.</p>
 <h2 id="worked-examples"><a class="header" href="#worked-examples">Worked examples</a></h2>
@@ -402,7 +402,7 @@ arithmetic, blocks, and loops alike with no arm having to check for it. It rides
 an error for exactly that shared behaviour: both are non-local exits. They stay distinct as two
 variants of <code>Control</code> — <code>Raise</code> for an error, which the top level reports and halts on, and <code>Return</code>
 for a value, which a function boundary in
-<a href="../functions/functions.html">Part V</a><!-- xref:../functions/functions.md --> catches and turns back
+<a href="../functions/functions.html">Part V</a> catches and turns back
 into the call’s result. At this milestone nothing catches <code>Return</code>, so a bare <code>return</code> surfaces at
 the top; the <a href="../eval/error-handling.html">error-handling chapter</a> is where the <code>Control</code> channel
 itself is built.</p>

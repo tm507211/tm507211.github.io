@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -180,35 +180,12 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="appendix-e--milestone-index"><a class="header" href="#appendix-e--milestone-index">Appendix E — Milestone Index</a></h1>
-<!-- Under-construction banner partial. Add it to the top of an incomplete page
-     with mdBook's include directive pointing at this file
-     (../includes/under-construction.md from a chapter). Styled by
-     css/under-construction.css. Kept as one HTML block (no blank lines) so
-     pulldown-cmark passes it through verbatim. Do NOT write the include
-     directive literally in this comment: the links preprocessor rewrites it
-     even inside comments, and the file would include itself (cyclic include). -->
-<div class="under-construction" role="note" aria-label="This page is under construction and incomplete.">
-  
-<hr>
-  
-<p class="uc-label">
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-    Under Construction
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-  </p>
-
-  
-<hr>
-</div>
-
 <!-- AUTHORING NOTE (not rendered)
      Per plan §9.5 this appendix is an INDEX over the part-closing milestone chapters,
      not the place milestones are described: chapter -> deliverable, provided vs.
      implemented. Each milestone lives at the end of its part.
-     SCOPE (user, 2026-10-08): rows for the drafted milestones only (M0–M5). M6–M8
-     rows are kept in the hidden comment below the table; restore each as its
-     chapter is drafted, and drop the banner once all are in. Verify each new row's
-     holes with `grep -rn 'todo_mN!' src` in the interpreter crate.
+     SCOPE: every milestone, M0–M8 (all chapters drafted; M6–M8 rows added 2026-11-29).
+     Verify a row's holes with `grep -rn 'todo_mN!' starter-stubs` in the interpreter crate.
      ROW FACTS (interpreter crate + milestone chapters, verified 2026-10-08):
        M0 own cargo project; student writes Purse's fields + todo!() method bodies;
           given: method signatures + tests; check `cargo test`.
@@ -222,15 +199,33 @@
        M5 (2026-10-22) holes in types/check.rs: the M1–M4 arms of check_expr + unify;
           provided Checker driver, Ctx, metas, bookkeeping calls; helper module
           printed in m5.md (pasted by the student, not in the starter).
+       M6 (2026-11-29) holes: eval.rs Relation, ForQuery; types/check.rs Relation, ForQuery,
+          check_rule; relations/unify.rs Subst::unify; engine.rs solutions; relations/check.rs
+          check_generators, check_range_restriction, check_pure. Provided: Term/Subst,
+          RelationDb (add, clear, facts, relations, the stored closure), Value::Relation
+          bound by eval_program, the rule-check driver; paste-in module (subexprs walker and
+          free-variable computations) at the end of relations/check.rs, printed in m6.md.
+       M7 holes: eval.rs Ctor, Match, Try; types/check.rs Ctor, Match, Try (+ the
+          is_exhaustive / normalize / signature stubs the module adds); relations/check.rs
+          check_guards. Provided: Value::Ctor, Pattern::binders, the exhaustiveness module
+          (useful / specialize / default_rows behind exhaustive::covers), printed in m7.md.
+       M8 holes: eval.rs and types/check.rs Struct, Field, Method; unmarked: both Try arms'
+          From conversion. Provided: Value::Struct / Value::Type, the methods and
+          conversions tables, built-in conformances (builtin_method, eval_prelude), the
+          declaration checks (conformance, coherence, bounds); three paste-in modules (head,
+          objects, calls), printed in m8.md.
+       Part X has no milestone; it closes with the challenge chapter.
      SPEC ONLY: no grading, deadlines, or submission text.
-     Status: draft authored 2026-10-08, awaiting review.
+     Status: M0–M5 drafted 2026-10-08; M6–M8 rows 2026-11-29, awaiting review.
 -->
 <p>From Part II onward, each part of this book closes with a milestone: a chapter that specifies the
 piece of the interpreter the part’s concepts call for, with worked examples and tests to check it
 against. This appendix lists them, with the part each one closes, what you write, and what is
 provided.</p>
 <p>The exception is <strong>M0</strong>, which builds none of the language. It is a warm-up for readers new to Rust,
-and it sits with <a href="rust-reference.html">Appendix A</a> instead of closing Part I.</p>
+and it sits with <a href="rust-reference.html">Appendix A</a> instead of closing Part I. Part X closes without a
+milestone: its problems are written in Bridger, in <a href="../challenge/challenge.html">The paradigm
+challenge</a>.</p>
 <table>
 <thead>
 <tr><th>Milestone</th><th>Closes</th><th>You write</th><th>Newly provided</th></tr>
@@ -286,37 +281,44 @@ and it sits with <a href="rust-reference.html">Appendix A</a> instead of closing
   helper module printed in the milestone chapter</td>
 </tr>
 
+<tr>
+  <td style="white-space:nowrap"><a href="../milestones/m6.html">M6</a>: relations</td>
+  <td style="white-space:nowrap">Part VII</td>
+  <td>the evaluator's and checker's arms for <code>add</code>, <code>clear</code>, queries, and
+  <code>for</code> over a query; <code>check_rule</code>; unification; the fixpoint engine; and the
+  rule checks for generators, range restriction, and purity</td>
+  <td>terms and substitutions, the fact database <code>RelationDb</code>, relations bound in the
+  root environment, and a helper module of walkers printed in the milestone chapter</td>
+</tr>
+
+<tr>
+  <td style="white-space:nowrap"><a href="../milestones/m7.html">M7</a>: algebraic data types</td>
+  <td style="white-space:nowrap">Part VIII</td>
+  <td>arms for constructors, <code>match</code>, and <code>?</code> in the evaluator and the checker;
+  the exhaustiveness check; and the purity check for <code>match</code> guards</td>
+  <td>constructor values, the names a pattern binds, and a helper module for exhaustiveness printed
+  in the milestone chapter</td>
+</tr>
+
+<tr>
+  <td style="white-space:nowrap"><a href="../milestones/m8.html">M8</a>: objects</td>
+  <td style="white-space:nowrap">Part IX</td>
+  <td>arms for struct literals, field access, and method calls in the evaluator and the checker, and
+  the conversion through <code>From</code> in both <code>?</code> arms</td>
+  <td>struct values, the method table, the built-in conformances, the checks on trait and
+  <code>impl</code> declarations, and three helper modules printed in the milestone chapter</td>
+</tr>
+
 </tbody>
 
 </table>
 
-<!-- Rows for M6–M8, hidden until those chapters are drafted. Each needs its
-     "You write" / "Newly provided" cells checked against the crate first.
-<tr>
-  <td style="white-space:nowrap"><a href="../milestones/m6.md">M6</a>: relations</td>
-  <td style="white-space:nowrap">Part VII</td>
-  <td>the Datalog fragment</td>
-  <td></td>
-</tr>
-<tr>
-  <td style="white-space:nowrap"><a href="../milestones/m7.md">M7</a>: algebraic data types</td>
-  <td style="white-space:nowrap">Part VIII</td>
-  <td>constructors and pattern matching</td>
-  <td></td>
-</tr>
-<tr>
-  <td style="white-space:nowrap"><a href="../milestones/m8.md">M8</a>: objects</td>
-  <td style="white-space:nowrap">Part IX</td>
-  <td>structs, methods, and traits</td>
-  <td></td>
-</tr>
--->
 <h2 id="one-interpreter-grown"><a class="header" href="#one-interpreter-grown">One interpreter, grown</a></h2>
 <p>From M1 on, the milestones extend a single interpreter. The starter repository has an arm in
-<code>eval_expr</code> for every form of the language from the start, and each arm a milestone fills is a
-hole tagged with that milestone (<code>todo_m1!</code>, <code>todo_m2!</code>, and so on), so the crate compiles at every
-stage.
-One command lists a milestone’s holes:</p>
+<code>eval_expr</code>, and from M5 in <code>check_expr</code>, for every form of the language from the start, along with
+the functions of the relational engine and its rule checks. Each piece a milestone fills is a hole
+tagged with that milestone (<code>todo_m1!</code>, <code>todo_m2!</code>, and so on), so the crate compiles at every
+stage. One command lists a milestone’s holes:</p>
 <pre><code class="language-text">grep -rn 'todo_m3!' src
 </code></pre>
 <p>The tests follow the same plan. <code>cargo mN</code> runs the tests for milestone N together with those of

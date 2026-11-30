@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Final Exam Study Guide — CSCI 305</title>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="author" content="Charlie Murphy" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous" />
+  <style>
+    /* Small additions on top of Bootstrap 3 to match the course page's plain look. */
+    .container { max-width: 70rem; }
+    h2 { margin-top: 1.9rem; }
+    h2 small { display: block; margin-top: .35rem; text-transform: uppercase; letter-spacing: .04em; font-size: .62em; }
+    .objectives li { margin: .35em 0; }
+    .lead { font-size: 1.08rem; }
+    .refs { font-size: .9em; margin: .2rem 0 .9rem; }
+    .terms-cols { column-count: 2; column-gap: 2rem; }
+    .terms-cols ul { margin-top: 0; }
+    .practice > li { margin-bottom: 1.6rem; }
+    .lang { font-style: italic; color: #666; margin: .4rem 0 .1rem; }
+    @media (max-width: 34rem) { .terms-cols { column-count: 1; } }
+    footer { margin: 2.5rem 0 3rem; color: #777; font-size: .9em; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="page-header text-center">
+      <h1>Final Exam <small>Study Guide</small></h1>
+      <h3>CSCI 305: Concepts of Programming Languages</h3>
+    </div>
+
+    <p class="lead">
+      The final is cumulative: it covers the whole course, from syntax and evaluation rules
+      through types, relations, algebraic data types, objects, cost, and the paradigm
+      challenge. Most of its weight is on the material since the midterm. This guide is
+      organized by concept. It starts with the topics most worth your time, then lists what you
+      should be able to do in each area, and ends with practice questions of the same kind and
+      size as the exam's.
+    </p>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><strong>What to expect</strong></div>
+      <div class="panel-body">
+        <dl class="dl-horizontal" style="margin-bottom:0">
+          <dt>When</dt><dd>Finals week, at the time shown in the schedule.</dd>
+          <dt>Length</dt><dd>110 minutes. The exam is about one and a half times the length of
+            the midterm, so you will have more time per question than you did then.</dd>
+          <dt>Rules</dt><dd>Closed book. You may bring <strong>one page of handwritten
+            notes</strong>.</dd>
+          <dt>Format</dt><dd>About fifteen short questions, each about the size of a quiz
+            question, with no multi-part questions. Most give you a block of Bridger code and ask
+            what it prints, or whether the checker accepts it, and why. When a question needs an
+            evaluation rule, the rule is printed on the exam. You may be asked to write a rule
+            in the same style. You will not write code in Rust.</dd>
+          <dt>Other languages</dt><dd>A few questions show the same problem solved in several
+            widely used languages (C, Python, JavaScript, Java, Haskell, SQL, Prolog, &hellip;)
+            and ask which paradigm each uses and which you would choose and why. You only need
+            to follow what the code does at a high level. Anything unusual is explained on the
+            page.</dd>
+          <dt>Answers</dt><dd>A few sentences in your own words. Where a question asks you to
+            choose, the reasoning is graded, not the choice: weigh both sides.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2>Where to focus
+      <small class="text-muted">If you study only part of the course, study this</small></h2>
+    <p>
+      In roughly the order to spend your time:
+    </p>
+    <ol class="objectives">
+      <li><strong>Closures, cells, and the store.</strong> What a closure captures (the bindings
+        themselves, whose cells it reads when it runs), when a cell is read, and how two closures or two names can share
+        one cell. This idea comes back in almost every part of the course.</li>
+      <li><strong>What a type checker rules out, and what it cannot.</strong> Which programs are
+        rejected, which accepted programs can still fail (division by zero, running forever),
+        and why a checker must reject some programs that would have run fine.</li>
+      <li><strong>Static versus dynamic checking.</strong> Where a mistake is reported with and
+        without a checker, and why that place differs.</li>
+      <li><strong>Polymorphism in Bridger.</strong> Why a <code>let</code>-bound lambda has one
+        type, and how a generic <code>fn</code> declaration gets a fresh type at each use.</li>
+      <li><strong>Relations and the least fixpoint.</strong> Computing what a set of rules
+        derives, why evaluation always stops, and how rules differ from Prolog's search.</li>
+      <li><strong>Pattern matching.</strong> Which arm matches first, what each pattern binds,
+        and when a <code>match</code> is or is not exhaustive.</li>
+      <li><strong>Sum types versus structs and traits.</strong> The cost of adding a new case
+        versus a new operation in each (the Expression Problem), and why a list in Bridger
+        cannot mix two struct types.</li>
+      <li><strong>Inheritance versus composition.</strong> What overriding makes possible, the
+        fragile base class problem, and what Bridger gives up by having no overriding.</li>
+      <li><strong>Cost.</strong> Counting steps well enough to say how a program's cost grows
+        (constant, linear, quadratic) and why: list walks versus array indexing, and what the
+        relational engine's indexes buy.</li>
+      <li><strong>Choosing a paradigm.</strong> For a given problem, what each paradigm makes
+        you write and what it leaves to the language, and when that trade favors one or
+        another.</li>
+    </ol>
+    <p>
+      From the first half of the course, the ideas that matter most are evaluation rules
+      (reading them and writing a short one), call by value versus delayed evaluation, and
+      lexical scope. The <a href="midterm.html">midterm study guide</a> covers that material in
+      detail.
+    </p>
+    <p class="text-muted">
+      <strong>Lower priority:</strong> drawing ASTs and environment chains, dates and names
+      from history, the internals of the exhaustiveness algorithm (you should know <em>what</em>
+      it checks, not trace it), semi-naive evaluation, the purity analysis, and the exact syntax
+      or rules of any language other than Bridger.
+    </p>
+
+    <h2>The first half of the course
+      <small class="text-muted">Lectures 1&ndash;19</small></h2>
+    <p class="refs text-muted">
+      See the <a href="midterm.html">midterm study guide</a> for the full list and readings.
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>Name the four paradigms by what each takes a program to be (commands on a state,
+        functions applied to values, facts and rules, objects exchanging messages), and say what
+        each treats as free.</li>
+      <li>Read a big-step rule premise by premise, and write a short rule for a new construct,
+        such as a short-circuit operator, in the same style.</li>
+      <li>Say which binding each use of a name reads, under static scope.</li>
+      <li>Separate the environment (name &#8594; location) from the store (location &#8594;
+        value); tell an alias from a copy.</li>
+      <li>Explain what a closure captures, and predict what it reads when it runs later.</li>
+      <li>Explain call by value, and how a lambda with no parameters (a thunk) delays an
+        expression: call by name, and call by need.</li>
+      <li>Explain why rewriting a pipeline of <code>map</code>s is safe only for pure
+        functions.</li>
+    </ul>
+
+    <h2>Static type checking
+      <small class="text-muted">Lecture 20</small></h2>
+    <p class="refs text-muted">
+      Reading:
+      <a href="../../../../books/pl-design/types/motivation.html">Why types?</a>
+      &nbsp;and
+      <a href="../../../../books/pl-design/types/type-checker.html">A type checker</a>
+      &nbsp;|&nbsp; Slides: <a href="../slides/lecture-20/index.html">Lecture 20</a>
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>Say whether the checker accepts a short program and, if not, where it reports the
+        mistake.</li>
+      <li>Explain why <code>if</code> needs both branches to have one type even though only one
+        branch runs, and give a program that runs fine but is rejected.</li>
+      <li>Explain why every checker rejects some programs that would never go wrong.</li>
+      <li>Explain checking versus inferring a type, and what an inference variable is.</li>
+    </ul>
+
+    <h2>Function types and polymorphism
+      <small class="text-muted">Lecture 21</small></h2>
+    <p class="refs text-muted">
+      Reading:
+      <a href="../../../../books/pl-design/types/polymorphism.html">Function types and polymorphism</a>
+      &nbsp;|&nbsp; Slides: <a href="../slides/lecture-21/index.html">Lecture 21</a>
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>Explain why a <code>let</code>-bound lambda used at two types is rejected, and fix the
+        program with a generic declaration.</li>
+      <li>Explain instantiation: each use of a generic function gets fresh type variables.</li>
+      <li>Explain why a type parameter has no operations inside its own declaration.</li>
+      <li>Say, in a sentence, what let-generalization (as in ML) would change.</li>
+    </ul>
+
+    <h2>Soundness and dynamic typing
+      <small class="text-muted">Lecture 22</small></h2>
+    <p class="refs text-muted">
+      Reading:
+      <a href="../../../../books/pl-design/types/soundness.html">Soundness, informally</a>
+      &nbsp;and
+      <a href="../../../../books/pl-design/types/dynamic-gradual.html">Dynamic and gradual typing</a>
+      &nbsp;|&nbsp; Slides: <a href="../slides/lecture-22/index.html">Lecture 22</a>
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>State the soundness guarantee informally: an accepted program finishes, runs forever,
+        or stops with an error types cannot predict (division by zero, a failed read), and
+        never with a wrong-kind error.</li>
+      <li>Sort runtime errors into those a checker rules out and those it cannot.</li>
+      <li>Run the same program with and without the checker in your head, and say where each
+        reports the mistake.</li>
+      <li>Explain what it means for types to be erased, and why an unchecked value can travel
+        far from the mistake before it fails.</li>
+    </ul>
+
+    <h2>Declarative programming and relations
+      <small class="text-muted">Lectures 23&ndash;27</small></h2>
+    <p class="refs text-muted">
+      Reading:
+      <a href="../../../../books/pl-design/relations/datalog.html">Declarative programming</a>,
+      <a href="../../../../books/pl-design/relations/unification.html">Unification</a>,
+      <a href="../../../../books/pl-design/relations/fixpoint.html">Evaluating relations</a>,
+      <a href="../../../../books/pl-design/relations/rules.html">Rule bodies and safety</a>,
+      <a href="../../../../books/pl-design/relations/integration.html">Querying relations</a>
+      &nbsp;|&nbsp; Slides: Lectures
+      <a href="../slides/lecture-23/index.html">23</a>,
+      <a href="../slides/lecture-24/index.html">24</a>,
+      <a href="../slides/lecture-25/index.html">25</a>,
+      <a href="../slides/lecture-26/index.html">26</a>,
+      <a href="../slides/lecture-27/index.html">27</a>
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>List every fact a set of rules derives from given facts, including over a
+        cycle.</li>
+      <li>Explain why evaluation in rounds always stops: no rule creates a new value, so there
+        are finitely many possible facts.</li>
+      <li>Explain why a rule like <code>nat(n + 1) :- nat(n)</code> is not allowed, and how a
+        program computes new values instead.</li>
+      <li>Explain safety: every variable in a rule needs a generator, and a filter binds
+        nothing.</li>
+      <li>Contrast Prolog's depth-first search from the query (rule order matters; it can loop)
+        with computing the whole fixpoint (order does not matter; it always stops).</li>
+      <li>Trace a <code>for</code> over a query, knowing its solutions are computed once
+        before the first turn.</li>
+    </ul>
+
+    <h2>Algebraic data types and pattern matching
+      <small class="text-muted">Lectures 28&ndash;29</small></h2>
+    <p class="refs text-muted">
+      Reading:
+      <a href="../../../../books/pl-design/adt/adts.html">Sum and product types</a>,
+      <a href="../../../../books/pl-design/adt/pattern-matching.html">Pattern matching</a>,
+      <a href="../../../../books/pl-design/adt/exhaustiveness.html">Exhaustiveness checking</a>
+      &nbsp;|&nbsp; Slides: <a href="../slides/lecture-28/index.html">Lecture 28</a>,
+      <a href="../slides/lecture-29/index.html">Lecture 29</a>
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>Count the values of a small sum or product type.</li>
+      <li>Say which arm of a <code>match</code> runs first for a given value, what it binds,
+        and spot an arm that can never run.</li>
+      <li>Explain that a name in a pattern always binds, and when a guard is needed
+        instead.</li>
+      <li>Say whether a <code>match</code> is exhaustive and, if not, give a value no arm
+        covers. Know that a guarded arm does not count toward coverage.</li>
+    </ul>
+
+    <h2>Objects: structs, traits, and inheritance
+      <small class="text-muted">Lectures 30&ndash;31</small></h2>
+    <p class="refs text-muted">
+      Reading:
+      <a href="../../../../books/pl-design/objects/structs.html">Structs with methods</a>,
+      <a href="../../../../books/pl-design/objects/dispatch.html">Dispatch and encapsulation</a>,
+      <a href="../../../../books/pl-design/objects/traits-inheritance.html">Traits vs. inheritance</a>
+      &nbsp;|&nbsp; Slides: <a href="../slides/lecture-30/index.html">Lecture 30</a>,
+      <a href="../slides/lecture-31/index.html">Lecture 31</a>
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>Trace method calls on structs: a method returns a new struct, and a copied struct
+        shares any cell held in a field.</li>
+      <li>Explain static versus dynamic dispatch, and how a bound like <code>T: Show</code>
+        lets one function work for every type with an <code>impl</code>.</li>
+      <li>Explain why a Bridger list cannot hold two different struct types, and how a sum type
+        (or, in other languages, an interface or trait object) gets around it.</li>
+      <li>Describe the Expression Problem: with a sum type, adding an operation is easy and
+        adding a case is not; with structs and traits, the reverse.</li>
+      <li>Explain the fragile base class problem: a subclass's override is reached by calls
+        inside the base class, so a correct change to the base class can break it. Say what
+        composition costs and what it avoids.</li>
+    </ul>
+
+    <h2>Cost and choosing a paradigm
+      <small class="text-muted">Lecture 32 onward</small></h2>
+    <p class="refs text-muted">
+      Reading:
+      <a href="../../../../books/pl-design/challenge/cost-semantics.html">Cost semantics</a>,
+      <a href="../../../../books/pl-design/challenge/challenge.html">The paradigm challenge</a>,
+      <a href="../../../../books/pl-design/challenge/synthesis.html">Synthesis</a>
+      &nbsp;|&nbsp; Slides: <a href="../slides/lecture-32/index.html">Lecture 32</a>
+    </p>
+    <p>Be able to:</p>
+    <ul class="objectives">
+      <li>Explain the cost model: one step per rule instance, so cost is the size of the
+        derivation tree.</li>
+      <li>Say how a program's step count grows with its input, and why: a walk down a list
+        costs its length, <code>++</code> copies its left operand, an array index is one
+        step.</li>
+      <li>Read a table of step counts and tell linear growth from quadratic.</li>
+      <li>Explain where the relational version of reachability gets its speed (an index the
+        engine builds) and why an imperative version with arrays can match it.</li>
+      <li>For a given problem, argue for one paradigm over another, naming what each version
+        makes you write, what it leaves to the language, and what would change your mind.</li>
+    </ul>
+
+    <h2>Practice questions
+      <small class="text-muted">Practice</small></h2>
+    <p>
+      These are the same kind and size of question as the final, on different programs. No
+      answers are given: work each one by hand first, then run the Bridger programs on the
+      reference interpreter to check yourself. Unless a question says otherwise, programs run
+      with the type checker. Questions in other languages only need a high-level reading.
+    </p>
+
+    <ol class="objectives practice">
+      <li>
+        <p><strong>Paradigms.</strong> Each program computes the total price of the items in
+          a shopping cart. Name the paradigm of each, and one thing that version leaves to the
+          language that another version spells out.</p>
+        <p class="lang">C</p>
+<pre>int total = 0;
+for (int i = 0; i &lt; n; i++) { total = total + prices[i] * qty[i]; }</pre>
+        <p class="lang">Python (<code>sum</code> adds up the values it is given)</p>
+<pre>total = sum(item.price * item.qty for item in cart)</pre>
+        <p class="lang">SQL</p>
+<pre>SELECT SUM(price * qty) FROM cart;</pre>
+        <p class="lang">Java</p>
+<pre>class Cart {
+    List&lt;Item&gt; items;
+    int total() { int t = 0; for (Item i : items) { t += i.subtotal(); } return t; }
+}
+int total = cart.total();</pre>
+      </li>
+
+      <li>
+        <p><strong>Writing evaluation rules.</strong> Suppose Bridger gained a Boolean operator
+          <code>e1 implies e2</code>. When <code>e1</code> is <code>false</code> the result is
+          <code>true</code> and <code>e2</code> is never evaluated; when <code>e1</code> is
+          <code>true</code> the result is the value of <code>e2</code>, which must be a Boolean.
+          Write big-step rules for <code>implies</code>, in the style of these:</p>
+<pre>E-And-False      e1 ⇓ false
+                 ──────────────────
+                 e1 and e2 ⇓ false
+
+E-And-True       e1 ⇓ true    e2 ⇓ v    v ∈ 𝔹
+                 ─────────────────────────────
+                         e1 and e2 ⇓ v</pre>
+      </li>
+
+      <li>
+        <p><strong>Closures sharing a cell.</strong> What does <code>main</code> print? Explain
+          in terms of the cells each closure captures.</p>
+<pre>fn make_counter() -&gt; (fn() -&gt; Int, fn() -&gt; ()) {
+    let n = ref 0;
+    (|| deref n, || { n := deref n + 1; })
+}
+fn main() {
+    let a = make_counter();
+    let b = make_counter();
+    (a.1)();
+    (a.1)();
+    (b.1)();
+    let c = a;
+    (c.1)();
+    println((a.0)());
+    println((b.0)());
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>When arguments are evaluated.</strong> What does <code>main</code> print?
+          Why does <code>"n"</code> appear twice? What would call by need print instead?</p>
+<pre>fn trace(s: String, v: Int) -&gt; Int { println(s); v }
+fn twice_val(x: Int) -&gt; Int = x + x;
+fn twice(x: fn() -&gt; Int) -&gt; Int = x() + x();
+fn main() {
+    println(twice_val(trace("v", 1)));
+    println(twice(|| trace("n", 2)));
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>What the checker rules out.</strong> Each expression is the argument of
+          <code>println</code> in an otherwise empty <code>main</code>. Say whether the checker
+          rejects it or, if it is accepted, what the run does. For each rejected row, say what
+          it would do without a checker.</p>
+        <table class="table table-bordered table-condensed" style="max-width:36rem">
+          <thead><tr><th>argument of <code>println</code></th><th>rejected, or what the run does</th></tr></thead>
+          <tbody>
+            <tr><td><code>[1, 2] == [1, 2, 3]</code></td><td></td></tr>
+            <tr><td><code>(1, "a").1 ++ "b"</code></td><td></td></tr>
+            <tr><td><code>not (3 &lt; 4) or 5</code></td><td></td></tr>
+            <tr><td><code>match 5 { 0 =&gt; true, n =&gt; n }</code></td><td></td></tr>
+            <tr><td><code>len([1]) / (len([1]) - 1)</code></td><td></td></tr>
+            <tr><td><code>{ let f = |x: Int| x; f(true) }</code></td><td></td></tr>
+          </tbody>
+        </table>
+      </li>
+
+      <li>
+        <p><strong>One type per <code>let</code>.</strong> The checker rejects this program
+          at <code>pair(true)</code>. Why? Rewrite it so both calls are accepted.</p>
+<pre>fn main() {
+    let pair = |x| (x, x);
+    println(pair(1));
+    println(pair(true));
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Before or during the run.</strong> What does this program do without a
+          type checker, and what does it do with one? Where does each report the mistake, and
+          which report is closer to the actual bug?</p>
+<pre>fn label(n: Int) -&gt; String = if n &gt; 0 { "positive" } else { n };
+fn main() {
+    println(label(5));
+    println(label(-5) ++ "!");
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Deriving facts.</strong> What does <code>main</code> print? List the
+          <code>anc</code> facts derived in each round of evaluation.</p>
+<pre>relation parent: (String, String);
+relation anc: (String, String);
+rule anc(x, y) :- parent(x, y);
+rule anc(x, z) :- parent(x, y) and anc(y, z);
+
+fn main() {
+    add parent("ann", "bob");
+    add parent("bob", "cy");
+    add parent("cy", "dee");
+    add parent("ann", "eve");
+    println(solutions anc("ann", ?x));
+    println(solutions anc(?x, "dee"));
+    println(anc("eve", "dee"));
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Safety.</strong> Bridger rejects this rule with <code>logic variable `p` is
+          not bound by any generator in this rule</code>. What would the rule mean if it were
+          accepted, and why can no evaluation compute that?</p>
+<pre>relation item: (String, Int);
+relation pricey: (String, Int);
+rule pricey(n, p) :- item(n, q) and p &gt; 100;</pre>
+      </li>
+
+      <li>
+        <p><strong>Walking a query.</strong> What does <code>main</code> print? Why doesn't the
+          loop run again for the edges it adds?</p>
+<pre>relation edge: (Int, Int);
+relation reach: (Int, Int);
+rule reach(x, y) :- edge(x, y);
+rule reach(x, z) :- reach(x, y) and edge(y, z);
+fn main() {
+    add edge(1, 2);
+    add edge(2, 3);
+    for reach(1, ?y) {
+        add edge(y, y + 10);
+    }
+    println(solutions reach(1, ?y));
+    println(len(solutions edge(?a, ?b)));
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Arm order and guards.</strong> What does <code>main</code> print? For each
+          line, say which arm matches and what it binds.</p>
+<pre>fn describe(xs: [Int]) -&gt; String = match xs {
+    [] =&gt; "empty",
+    [x] if x &gt; 0 =&gt; "one positive",
+    [x] =&gt; "one",
+    [x, y] =&gt; "two",
+    h :: t if h == len(t) =&gt; "counted",
+    _ =&gt; "many",
+};
+fn main() {
+    println(describe([-3]));
+    println(describe([2, 9, 9]));
+    println(describe([5, 6]));
+    println(describe([1, 2, 3, 4]));
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Exhaustiveness.</strong> The checker reports <code>match is not
+          exhaustive</code>. Give a value of type <code>(Light, Bool)</code> that no arm
+          matches, and add one arm that fixes the error without a wildcard
+          <code>_ =&gt; &hellip;</code> covering everything.</p>
+<pre>type Light = Red | Yellow | Green;
+fn next(a: Light, b: Bool) -&gt; Light = match (a, b) {
+    (Red, true) =&gt; Green,
+    (Green, _) =&gt; Yellow,
+    (Yellow, false) =&gt; Yellow,
+    (_, false) =&gt; Red,
+};</pre>
+      </li>
+
+      <li>
+        <p><strong>Traits and bounds.</strong> What does <code>main</code> print? Would
+          <code>println(map([Dog { name: "a" }, Robot { id: 1 }], |x| loud(x)))</code> be
+          accepted? Why or why not?</p>
+<pre>trait Describe { fn describe(self) -&gt; String; }
+struct Dog { name: String }
+struct Robot { id: Int }
+impl Describe for Dog { fn describe(self) -&gt; String = "dog " ++ self.name; }
+impl Describe for Robot {
+    fn describe(self) -&gt; String = "robot " ++ to_string(self.id);
+}
+
+fn loud&lt;T: Describe&gt;(x: T) -&gt; String = x.describe() ++ "!";
+
+fn main() {
+    println(loud(Dog { name: "rex" }));
+    println(loud(Robot { id: 7 }));
+    println(map([Robot { id: 1 }, Robot { id: 2 }], |r: Robot| r.describe()));
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Structs and shared cells.</strong> What does <code>main</code> print?
+          Explain why <code>a.balance</code> and <code>deref a.log</code> behave
+          differently.</p>
+<pre>struct Account { owner: String, balance: Int, log: ref&lt;[Int]&gt; }
+impl Account {
+    fn deposit(self, amt: Int) -&gt; Account {
+        self.log := amt :: deref self.log;
+        Account { owner: self.owner, balance: self.balance + amt, log: self.log }
+    }
+}
+fn main() {
+    let a = Account { owner: "ann", balance: 10, log: ref [] };
+    let b = a.deposit(5);
+    let c = b.deposit(20);
+    println(a.balance);
+    println(c.balance);
+    println(deref a.log);
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Adding a case, adding an operation.</strong> A Bridger program represents
+          arithmetic expressions as a sum type with an <code>eval</code> function. A teammate
+          proposes switching to one struct per kind of expression with an <code>Eval</code>
+          trait. The program will gain new kinds of expression often (<code>Neg</code>,
+          <code>Div</code>, &hellip;) but rarely a new operation. Which design fits better? Say
+          what must be edited in each when a new kind of expression is added.</p>
+<pre>type Expr = Num(Int) | Add(Expr, Expr) | Mul(Expr, Expr);
+fn eval(e: Expr) -&gt; Int = match e {
+    Num(n) =&gt; n,
+    Add(a, b) =&gt; eval(a) + eval(b),
+    Mul(a, b) =&gt; eval(a) * eval(b),
+};</pre>
+      </li>
+
+      <li>
+        <p><strong>Overriding.</strong> In Java, <code>Logger</code>'s <code>logAll</code> calls
+          <code>log</code> on each message, and a subclass <code>PrefixLogger</code> overrides
+          <code>log</code> to add <code>"&gt; "</code> in front. A later version of
+          <code>Logger</code> rewrites <code>logAll</code> to print the messages directly. What
+          does <code>new PrefixLogger().logAll(List.of("a", "b"))</code> print before and after
+          the change? How would the same design look in Bridger, and why can't the change break
+          it there?</p>
+<pre>class Logger {
+    void log(String m) { System.out.println(m); }
+    void logAll(List&lt;String&gt; ms) { for (String m : ms) { log(m); } }
+}
+class PrefixLogger extends Logger {
+    @Override void log(String m) { super.log("&gt; " + m); }
+}</pre>
+      </li>
+
+      <li>
+        <p><strong>Cost.</strong> Both functions reverse a list. How does each one's step count
+          grow with the length of the list? Explain where the difference comes from.
+          (Measured: for lists of 100, 200, and 400 elements, one takes about 1,400, 2,800,
+          and 5,600 steps; the other about 6,400, 22,700, and 85,400. Which is which?)</p>
+<pre>fn rev(xs: [Int], acc: [Int]) -&gt; [Int] = match xs {
+    [] =&gt; acc,
+    h :: t =&gt; rev(t, h :: acc),
+};
+fn rev2(xs: [Int]) -&gt; [Int] = match xs {
+    [] =&gt; [],
+    h :: t =&gt; rev2(t) ++ [h],
+};</pre>
+      </li>
+
+      <li>
+        <p><strong>Choosing a paradigm: running balances.</strong> Each program computes the
+          account balance after each transaction. Name the paradigm of each, and say which you
+          would choose and why. What would change your choice?</p>
+        <p class="lang">Python</p>
+<pre>balances = []
+total = 0
+for a in amounts:
+    total = total + a
+    balances.append(total)</pre>
+        <p class="lang">Haskell (<code>scanl (+) 0 xs</code> lists the running sums of
+          <code>xs</code>, starting from 0)</p>
+<pre>balances = tail (scanl (+) 0 amounts)</pre>
+        <p class="lang">SQL (one row per transaction, numbered by <code>day</code>)</p>
+<pre>SELECT day, SUM(amount) OVER (ORDER BY day) FROM transactions;</pre>
+      </li>
+
+      <li>
+        <p><strong>Choosing a paradigm: friends of friends.</strong> Each program finds every
+          pair <code>(a, c)</code> where <code>a</code> is a friend of some <code>b</code> who is
+          a friend of <code>c</code>. Which would you choose, and why? How would your answer
+          change if you then needed friends of friends of friends, to any distance?</p>
+        <p class="lang">Python</p>
+<pre>pairs = []
+for (a, b) in friends:
+    for (b2, c) in friends:
+        if b == b2:
+            pairs.append((a, c))</pre>
+        <p class="lang">SQL</p>
+<pre>SELECT f1.a, f2.b FROM friend f1 JOIN friend f2 ON f1.b = f2.a;</pre>
+        <p class="lang">Prolog</p>
+<pre>fof(A, C) :- friend(A, B), friend(B, C).</pre>
+      </li>
+    </ol>
+
+    <div class="panel panel-info">
+      <div class="panel-heading"><strong>How to practice</strong></div>
+      <div class="panel-body">
+        Work the <strong>Concept Checks</strong> at the end of each textbook chapter with the
+        answers hidden first; they are the same kind of short, conceptual question. Redo the
+        quizzes since the midterm (7&ndash;11) without looking at your answers, then the midterm.
+        Run the Bridger practice programs above on the reference interpreter after predicting
+        their output. For the paradigm questions, practice saying, for one problem, what each
+        version makes you write and what it leaves to the language; the challenge rationale you
+        wrote is good material. Use your page of notes for things that are easy to mix up, such
+        as which errors the checker rules out and which it cannot.
+      </div>
+    </div>
+
+    <h2>Terms you should be able to define in a sentence</h2>
+    <div class="terms-cols">
+      <ul>
+        <li>paradigm: imperative, functional, declarative, object-oriented</li>
+        <li>big-step rule / derivation</li>
+        <li>closure / captured environment</li>
+        <li>environment vs. store; alias vs. copy</li>
+        <li>call by value / name / need; thunk</li>
+        <li>static vs. dynamic type checking</li>
+        <li>type error vs. runtime error</li>
+        <li>soundness</li>
+        <li>conservative checker</li>
+        <li>inference variable</li>
+        <li>generic function / type parameter</li>
+        <li>instantiation</li>
+        <li>let-generalization</li>
+        <li>erased types</li>
+        <li>gradual typing</li>
+        <li>fact / rule / query</li>
+        <li>generator vs. filter; safety</li>
+        <li>least fixpoint; rounds</li>
+        <li>top-down search (Prolog) vs. bottom-up evaluation</li>
+        <li>unification / matching</li>
+        <li>sum type / product type</li>
+        <li>constructor</li>
+        <li>pattern; wildcard; guard</li>
+        <li>exhaustiveness</li>
+        <li>unreachable arm</li>
+        <li>struct / method / <code>self</code></li>
+        <li>trait / <code>impl</code> / bound</li>
+        <li>static vs. dynamic dispatch</li>
+        <li>encapsulation</li>
+        <li>inheritance / overriding / subclass</li>
+        <li>fragile base class</li>
+        <li>composition</li>
+        <li>Expression Problem</li>
+        <li>cost semantics / step count</li>
+        <li>linear vs. quadratic growth</li>
+        <li>index (in a relational engine)</li>
+      </ul>
+    </div>
+
+    <footer class="text-center">
+      CSCI 305 &middot; Concepts of Programming Languages.
+      This guide is a study aid; it does not reproduce the final.
+    </footer>
+
+  </div>
+</body>
+</html>

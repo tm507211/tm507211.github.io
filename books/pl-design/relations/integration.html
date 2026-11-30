@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -458,7 +458,7 @@ is not otherwise a value, so <code>let r = before;</code> is rejected.</p>
 the <code>else</code> branch or under a <code>not</code> could use it. A program that wants one of the solutions asks for
 the list. The first in canonical order is <code>head(solutions before(?c, ?c))</code>, an <code>Option</code> that
 <code>unwrap_or</code> opens for now and <a href="../adt/pattern-matching.html">pattern
-matching</a><!-- xref:../adt/pattern-matching.md --> opens in Part VIII.</p>
+matching</a> opens in Part VIII.</p>
 <h3 id="walking-a-fixed-set"><a class="header" href="#walking-a-fixed-set">Walking a fixed set</a></h3>
 <p>E-For-Query computes the solutions once, before the first turn, and the body’s changes to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span></span></span></span>
 do not alter that list. Queries inside the body read the current <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span></span></span></span>, however. <code>friend</code> below
@@ -646,7 +646,7 @@ Prolog finds one solution at a time and looks for the next on backtracking, and 
 the first. Both make an early exit cheaper, though SQL’s rows have no guaranteed order without
 <code>ORDER BY</code>, and Prolog’s solutions come in the order of its search. A sorted list that does not
 depend on evaluation strategy has to exist in full before the first element is known. <a href="../challenge/cost-semantics.html">Cost
-semantics</a><!-- xref:../challenge/cost-semantics.md --> counts what
+semantics</a> counts what
 that costs.</p>
 <h3 id="sets-or-bags"><a class="header" href="#sets-or-bags">Sets or bags</a></h3>
 <p>Relations in Codd’s model are sets, but SQL tables and query results can hold duplicate rows. The

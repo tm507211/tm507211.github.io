@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -425,7 +425,7 @@ is passed to <code>twice</code> in the same way <code>inc</code> is. A <strong>l
 expression that produces a function without naming it — Church’s <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">λ</span><span class="mord mathnormal">x</span><span class="mord">.</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span> in Rust’s
 notation — and can appear anywhere an expression can: as a <code>let</code>’s right-hand side, as an argument,
 as a branch of an <code>if</code>. The parameter annotations and the type <code>fn(Int) -&gt; Int</code> are read by the type
-checker of <a href="../types/type-checker.html">Part VI</a><!-- xref:../types/type-checker.md -->; the evaluator
+checker of <a href="../types/type-checker.html">Part VI</a>; the evaluator
 ignores them.</p>
 <p>The prelude’s <code>map</code>, <code>filter</code>, and <code>fold</code> take a function argument, and the functions they are
 handed are ordinary values; so is <code>map</code> itself. The squares-and-cubes problem needs nothing more:</p>
@@ -472,8 +472,8 @@ and the environment in force when the lambda was evaluated. A top-level <code>fn
 environment is the program’s environment, which is how top-level functions can call one another
 (cf. <a href="functional.html">recursion</a>).</p>
 <p>How a call uses the captured environment is the rule for application, in the
-<a href="calls.html">next chapter</a><!-- xref:calls.md -->. What the capture makes possible — a function that
-outlives the call that created it — is the subject of <a href="closures.html">closures</a><!-- xref:closures.md -->.</p>
+<a href="calls.html">next chapter</a>. What the capture makes possible — a function that
+outlives the call that created it — is the subject of <a href="closures.html">closures</a>.</p>
 <h3 id="building-it"><a class="header" href="#building-it">Building it</a></h3>
 <p>The AST node and the value it produces are both provided. A lambda is <code>Expr::Lambda</code>, whose
 parameters carry an optional type annotation; its value is the <code>Closure</code> variant of
@@ -511,7 +511,7 @@ the evaluation-order question by fixing the order, left to right, through the th
 <a href="../imperative/mutation.html">store</a>, rather than by restricting what a function may do. Languages
 that record effects in a function’s type, so that “this call does nothing but compute a value” is
 checked, are among the alternatives taken up with
-<a href="functional-programming.html">programming functionally</a><!-- xref:functional-programming.md -->.</p>
+<a href="functional-programming.html">programming functionally</a>.</p>
 <p>How far a routine is a value is a second axis. Algol 60 and Pascal let a procedure be passed as an
 argument and nothing more. C lets a function be named by a pointer, and a pointer can be stored,
 passed, and returned — but C has no nested functions, so every name a function body mentions is
@@ -524,7 +524,7 @@ defining environment still exists, so a pointer to that environment on the call 
 procedure returned <em>up</em> past its defining call, or stored somewhere that outlives it, carries a
 pointer to an environment that the stack has already discarded. Allowing that requires environments
 that live as long as any function refers to them, which is what Bridger’s shared <code>Env</code> provides and
-what <a href="closures.html">closures</a><!-- xref:closures.md --> examines.</p>
+what <a href="closures.html">closures</a> examines.</p>
 <p>Bridger takes the unrestricted end of both axes: one kind of routine, with <code>()</code> for procedures, and
 function values that are passed, returned, and stored with their environments. It stops short of
 treating functions as data — no equality and no printing — because neither has an answer that
@@ -548,7 +548,7 @@ Reference Manual</a>
 and the <a href="https://doi.org/10.1145/366193.366201">Revised Report on Algol 60</a> (1963) show the function
 and the procedure as separate declarations and then as one; §4.7 and §5.4 of the latter define
 procedure statements, function designators, and the call-by-name rule taken up in the
-<a href="calls.html">next chapter</a><!-- xref:calls.md -->. Wirth’s “<a href="https://doi.org/10.1007/BF00264291">The Programming Language
+<a href="calls.html">next chapter</a>. Wirth’s “<a href="https://doi.org/10.1007/BF00264291">The Programming Language
 Pascal</a>” (<em>Acta Informatica</em>, 1971) is the published form of
 the Pascal report, with procedure and function declarations in separate sections.</p>
 <p><strong>First-class functions</strong>: Strachey’s <em><a href="https://doi.org/10.1023/A:1010000313106">Fundamental Concepts in Programming

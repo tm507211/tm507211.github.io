@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -419,12 +419,12 @@ would evaluate <code>1 / 0</code>, hit the divide-by-zero, and leave the whole e
 <summary><code>5 / 0</code> is stuck, and the run halts. A program might rather detect the zero and fall back to a default. At M1, can it? What later feature would let it?</summary>
 <p>At M1 it cannot. A stuck evaluation is the <em>absence</em> of a result, not a value the program can
 inspect — there is no result to branch on, and M1 has no branching anyway. Choosing a fallback needs
-two things that arrive later: a conditional to test the divisor first (Part IV<!-- xref:../imperative/conditionals-loops.md -->),
-and, to carry “an answer or a failure” as a value the program handles with <code>match</code>, the <code>Option</code> and
-<code>Result</code> types built from <a href="../adt/adts.html">algebraic data types</a><!-- xref:../adt/adts.md --> in Part
-VIII. The <a href="../types/type-checker.html">type checker</a><!-- xref:../types/type-checker.md --> of Part VI
-rules out the type-shaped stuck cases — <code>1 + true</code> and its kin — before a program runs, but
-division by zero is not one it can catch ahead of time, so it survives into every later milestone.</p>
+two things that arrive later: a conditional to test the divisor first (<a href="../imperative/conditionals-loops.html">Part
+IV</a>), and, to carry “an answer or a failure” as a value the
+program handles with <code>match</code>, the <code>Option</code> and <code>Result</code> types built from <a href="../adt/adts.html">algebraic data
+types</a> in Part VIII. The <a href="../types/type-checker.html">type checker</a> of Part VI rules
+out the type-shaped stuck cases — <code>1 + true</code> and its kin — before a program runs, but division by
+zero is not one it can catch ahead of time, so it survives into every later milestone.</p>
 </details>
 
                     </main>

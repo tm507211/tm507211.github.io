@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -369,7 +369,7 @@ premise, before any argument has run; a wrong count is stuck only once the argum
 evaluated, since the rule compares the values with the parameters. In <code>5(trace("a", 1))</code> nothing
 is printed; in <code>sub(trace("a", 1))</code> the <code>a</code> is printed and then evaluation is stuck.</p>
 <p>Both are runtime errors in the interpreter built so far. With the type checker of
-<a href="../types/type-checker.html">Part VI</a><!-- xref:../types/type-checker.md -->, a call’s operator and its
+<a href="../types/type-checker.html">Part VI</a>, a call’s operator and its
 argument count are known before the program runs, and both become static errors.</p>
 <h3 id="building-it"><a class="header" href="#building-it">Building it</a></h3>
 <p>A call is <code>Expr::Call</code>, holding the operator, the argument expressions, and the span of the whole

@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -329,7 +329,7 @@ E-Lam’s and E-App’s premises in order. What follows adds what a test will ho
 <ul>
 <li><strong><code>Lambda</code></strong> builds a <code>Closure::Bridger</code> from the parameter names, a copy of the body, and the
 <code>env</code> the arm was given, and returns it as a <code>Value::Closure</code>. A parameter’s type annotation is
-for the type checker of <a href="../types/motivation.html">Part VI</a><!-- xref:../types/motivation.md --> and
+for the type checker of <a href="../types/motivation.html">Part VI</a> and
 is dropped here.</li>
 <li><strong><code>Call</code></strong> with an operator that is not a <code>Value::Closure</code> is <code>NotAFunction</code>, with <code>found</code> filled
 in by <code>type_of</code>. With a <code>Closure::Native</code>, it hands the argument values to <code>eval_prelude</code>. With a

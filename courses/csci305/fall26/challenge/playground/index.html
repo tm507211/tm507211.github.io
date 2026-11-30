@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bridger Playground</title>
+<meta name="description" content="Run Bridger programs in the browser, with the reference interpreter and its step counter.">
+<style>
+  :root {
+    --bg: #fbfaf7; --panel: #ffffff; --ink: #1f2328; --muted: #5f6670; --line: #d8dbe0;
+    --accent: #1d5fa8; --accent-ink: #ffffff; --err: #a3261b; --ok: #1f7a3a;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16181c; --panel: #1e2126; --ink: #e6e8eb; --muted: #9aa1ab; --line: #343a42;
+      --accent: #6aa8ec; --accent-ink: #0b1220; --err: #f08a80; --ok: #7fd49b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { max-width: 1200px; margin: 0 auto; padding: 20px 16px 8px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  header p { margin: 0; color: var(--muted); font-size: .95rem; }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 16px 32px;
+         display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; }
+  @media (max-width: 860px) { main { grid-template-columns: minmax(0, 1fr); } }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px;
+           display: flex; flex-direction: column; min-width: 0; }
+  .panel > label, .panel > .head { display: flex; align-items: center; justify-content: space-between;
+           gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line);
+           font-size: .85rem; font-weight: 600; color: var(--muted); }
+  textarea, pre { font: 14px/1.45 var(--mono); margin: 0; padding: 12px; border: 0;
+                  background: transparent; color: var(--ink); tab-size: 4; }
+  textarea { width: 100%; resize: vertical; outline: none; white-space: pre; overflow: auto; }
+  textarea:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  #src { min-height: 420px; }
+  #input { min-height: 120px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 3em; }
+  #error { color: var(--err); }
+  .side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 12px;
+         border-top: 1px solid var(--line); }
+  button, select { font: inherit; font-size: .9rem; border-radius: 6px; padding: 6px 12px;
+                   border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  .status { margin-left: auto; font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .status.ok { color: var(--ok); } .status.bad { color: var(--err); }
+  kbd { font: 12px var(--mono); border: 1px solid var(--line); border-bottom-width: 2px;
+        border-radius: 4px; padding: 0 4px; }
+  footer { max-width: 1200px; margin: 0 auto; padding: 0 16px 24px; color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bridger Playground</h1>
+  <p>The reference interpreter with every milestone, the step counter, and arrays, running in your
+  browser. Nothing you write leaves this page.</p>
+</header>
+<main>
+  <section class="panel">
+    <div class="head">
+      <span>Program</span>
+      <select id="examples" aria-label="Load an example">
+        <option value="">Load an example…</option>
+      </select>
+    </div>
+    <textarea id="src" spellcheck="false" aria-label="Bridger program"></textarea>
+    <div class="bar">
+      <button id="run" class="primary">Run</button>
+      <button id="stop" disabled>Stop</button>
+      <span class="hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> runs</span>
+      <span id="status" class="status" aria-live="polite">Loading the interpreter…</span>
+    </div>
+  </section>
+  <div class="side">
+    <section class="panel">
+      <label for="input"><span>Input, read by the <code>read_*</code> functions</span></label>
+      <textarea id="input" spellcheck="false"></textarea>
+    </section>
+    <section class="panel">
+      <div class="head"><span>Output</span><span id="steps"></span></div>
+      <pre id="output"></pre>
+      <pre id="error" hidden></pre>
+    </section>
+  </div>
+</main>
+<footer>
+  The step count is the cost semantics of the book's Part X: one step per node of the evaluation
+  derivation, with matching, list-walking prelude functions, and relational work added. A browser
+  allows about 400 nested calls; the command-line interpreter allows 100,000.
+</footer>
+<script>
+const EXAMPLES = {
+  "Hello": {
+    src: `fn square(n: Int) -> Int = n * n;
+
+fn main() {
+    println("hello, Bridger");
+    println(map(range(1, 6), square));
+}
+`, input: "" },
+  "Reading input": {
+    src: `// Reads a count, then that many integers, and prints their sum.
+fn main() {
+    let n = read_int();
+    let total = ref(0);
+    for i in range(0, n) { total := deref total + read_int(); }
+    println(deref total);
+}
+`, input: "4\n10 20 30 40\n" },
+  "Reachability, as rules": {
+    src: `relation edge: (Int, Int);
+relation reach: (Int);
+rule reach(0);
+rule reach(y) :- reach(x) and edge(x, y);
+
+fn main() {
+    let n = read_int();
+    let m = read_int();
+    for i in range(0, m) { let a = read_int(); add edge(a, read_int()); }
+    println(len(solutions reach(?x)));
+}
+`, input: "5 5\n0 1\n1 2\n2 0\n3 4\n4 3\n" },
+  "Arrays": {
+    src: `fn main() {
+    let a = array(5, 0);
+    for i in range(0, 5) { a[i] := i * i; }
+    let b = a;              // b and a are the same array
+    b[0] := 100;
+    println(a);
+    println(to_list(a));
+    println(len(a));
+}
+`, input: "" },
+  "A type error": {
+    src: `fn main() -> Int {
+    let xs = [1, 2, 3];
+    xs + 1
+}
+`, input: "" },
+};
+
+const $ = id => document.getElementById(id);
+const src = $("src"), input = $("input"), output = $("output"), error = $("error");
+const runBtn = $("run"), stopBtn = $("stop"), status = $("status"), steps = $("steps");
+
+for (const name of Object.keys(EXAMPLES)) {
+  const o = document.createElement("option"); o.value = name; o.textContent = name;
+  $("examples").append(o);
+}
+$("examples").addEventListener("change", e => {
+  const ex = EXAMPLES[e.target.value];
+  if (ex) { src.value = ex.src; input.value = ex.input; save(); }
+  e.target.value = "";
+});
+
+// The editor and input survive a reload, in this browser only.
+function save() {
+  try { localStorage.setItem("bridger.src", src.value); localStorage.setItem("bridger.input", input.value); } catch {}
+}
+try {
+  src.value = localStorage.getItem("bridger.src") ?? EXAMPLES["Hello"].src;
+  input.value = localStorage.getItem("bridger.input") ?? "";
+} catch { src.value = EXAMPLES["Hello"].src; }
+src.addEventListener("input", save);
+input.addEventListener("input", save);
+
+// Tab indents in the editor instead of leaving it.
+src.addEventListener("keydown", e => {
+  if (e.key === "Tab" && !e.shiftKey && !e.ctrlKey && !e.metaKey) {
+    e.preventDefault();
+    const { selectionStart: s, selectionEnd: t } = src;
+    src.setRangeText("    ", s, t, "end"); save();
+  }
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); }
+});
+
+let worker = null, busy = false;
+function startWorker() {
+  worker = new Worker("worker.js");
+  worker.onmessage = ({ data }) => finish(data);
+  worker.onerror = e => finish({ fatal: e.message || "The interpreter failed to load." });
+}
+function setStatus(text, cls = "") { status.textContent = text; status.className = "status " + cls; }
+
+function run() {
+  if (busy) return;
+  busy = true; runBtn.disabled = true; stopBtn.disabled = false;
+  output.textContent = ""; error.hidden = true; steps.textContent = "";
+  setStatus("Running…");
+  worker.postMessage({ src: src.value, input: input.value });
+}
+function finish(r) {
+  busy = false; runBtn.disabled = false; stopBtn.disabled = true;
+  if (r.fatal) { setStatus(r.fatal, "bad"); return; }
+  output.textContent = r.output;
+  if (r.error) { error.textContent = r.error; error.hidden = false; }
+  if (r.steps !== null && r.steps !== undefined) steps.textContent = `${r.steps.toLocaleString()} steps`;
+  setStatus(`${r.ok ? "Finished" : "Stopped with an error"} in ${(r.ms / 1000).toFixed(2)} s`, r.ok ? "ok" : "bad");
+}
+stopBtn.addEventListener("click", () => {
+  worker.terminate(); startWorker();
+  busy = false; runBtn.disabled = false; stopBtn.disabled = true;
+  setStatus("Stopped", "bad");
+});
+runBtn.addEventListener("click", run);
+
+startWorker();
+setStatus("Ready");
+</script>
+</body>
+</html>

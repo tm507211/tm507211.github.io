@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -320,8 +320,10 @@
      filters evaluate left to right per substitution, stopping at the first `false` (2026-11-01).
      `if e then e else e` here is the abstract form of the braced concrete `if`.
      STATUS (2026-08-28): full DYNAMIC semantics, DECLARATIVE TYPING, and the PURITY analysis for
-     every construct authored. Pending: the cost/step-count model (Part X, a measure over derivations
-     rather than a construct), left informal for now. Under-construction banner removed (2026-08-31).
+     every construct authored. Cost model (2026-11-29): matches the reference's `cost`
+     feature (interpreter/tests/cost.rs pins hand-worked counts). Relations: one per unification
+     attempt (joins and the query scan), per rule instance (pre-filter), per semi-naive round.
+     Under-construction banner removed (2026-08-31).
      Rule names (E-*, T-*, P-*) are the shared key with the chapters; keep them stable.
 -->
 <p>This appendix covers Bridger’s formal definitions: the rules that dictate what a program <em>means</em>.
@@ -1192,12 +1194,24 @@ its big-step evaluation derivation — one unit per rule applied, so the count i
 in the tree for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">ρ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⟨</span><span class="mord mathnormal">e</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">⟩</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇓</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.0019em;vertical-align:-0.25em;"></span><span class="mopen">⟨</span><span class="mord mathnormal" style="margin-right:0.02778em;">r</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord">Δ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span><span class="mclose">⟩</span></span></span></span>, not a new construct. Being big-step, the tree already reflects the work done: an
 unevaluated <code>and</code>/<code>or</code> operand or an untaken branch adds nothing, each loop iteration is its own
 subtree, and a short-circuiting <code>return</code> drops its right-hand siblings.</p>
-<p>Two computations otherwise ride along as side conditions, which the bare tree would charge nothing;
+<p>Some computations otherwise ride along as side conditions, which the bare tree would charge nothing;
 the count adds them back. Each step of the matching relation <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">match</span></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span></span></span></span> counts as a
-node, and computing the relation database <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span> costs one unit per fixed-point iteration
-of its immediate-consequence operator. Environment and store lookups stay atomic — one unit within
-the rule that performs them. The model is fixed with Part X, where each construct’s contribution is
-set.</p>
+node, one per pattern tried against a value, so an arm that fails to match still costs the steps it
+took to fail. Unification plays the same part for relations: each attempt to unify an atom with a
+fact counts as a node, whether or not it succeeds. Computing the relation database <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span>
+costs those attempts for every generator, one unit per rule instance they find — a substitution
+satisfying a rule’s generators, counted before its filters run, whose own evaluation counts as
+evaluation — and one unit per round of its immediate-consequence operator. A body-less rule is one
+instance. A query costs one attempt per fact of its relation in <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span>; an implementation
+that reuses <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span> until <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">Δ</span></span></span></span> changes charges for computing it once, but every query
+still pays for its own attempts. Which facts a generator is tried against depends on how the engine
+joins — an index on a bound column narrows them, and the lookup itself is atomic — so for relations
+the count belongs to the interpreter that measured it as well as to the program. Environment and
+store lookups stay atomic — one unit within the rule that performs them. A prelude primitive is one
+unit for its call, plus one per list element it walks: <code>len</code> and <code>range</code> every element, <code>contains</code>
+the elements it compares up to the first equal one, and <code>map</code>, <code>filter</code>, and <code>fold</code> each element
+they visit, with each call of the function they were handed costing one unit plus its body, as a
+call does. List <code>++</code> adds its left operand’s length. Structural <code>==</code> and printing stay one unit.</p>
 
                     </main>
 

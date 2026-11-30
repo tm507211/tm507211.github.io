@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>The Paradigm Challenge — CSCI 305</title>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta name="author" content="Charlie Murphy" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous" />
+  <style>
+    /* Small additions on top of Bootstrap 3 to match the course page's plain look. */
+    .container { max-width: 100rem; }
+    h2 { margin-top: 1.9rem; }
+    h2 small { display: block; margin-top: .35rem; text-transform: uppercase; letter-spacing: .04em; font-size: .62em; }
+    h3 { margin-top: 1.4rem; }
+    .lead { font-size: 1.08rem; }
+    .refs { font-size: .9em; margin: .2rem 0 .9rem; }
+    pre { font-size: .9em; }
+    table code { white-space: nowrap; }
+    .grade-table td:first-child { white-space: nowrap; }
+    .sha { font-size: .8em; word-break: break-all; }
+    footer { margin: 2.5rem 0 3rem; color: #777; font-size: .9em; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div class="page-header text-center">
+      <h1>The Paradigm Challenge <small>Five Problems, Many Ways to Solve Them</small></h1>
+      <h3>CSCI 305: Concepts of Programming Languages</h3>
+    </div>
+
+    <p class="lead">
+      Bridger now has mutable state and loops, functions and closures, relations, algebraic data types
+      with pattern matching, structs with traits, and, for the challenge, arrays. The challenge has five
+      small problems, and each can be solved in several of these styles. You write a Bridger solution to
+      each one, and a rationale that argues why the framing you chose beats the alternatives. The
+      rationale is the main part of the work. The step count is one kind of evidence for it.
+    </p>
+
+    <div class="panel panel-default">
+      <div class="panel-heading"><strong>At a glance</strong></div>
+      <div class="panel-body">
+        <dl class="dl-horizontal" style="margin-bottom:0">
+          <dt>Due</dt><dd>Wednesday, December 9, at 9:00&nbsp;AM, before the Challenge Results
+            session.</dd>
+          <dt>Groups</dt><dd>Up to <strong>3</strong> students. One member submits and adds the others
+            to the submission in Gradescope.</dd>
+          <dt>Submit</dt><dd>Through the <strong>Paradigm Challenge</strong> assignment on Gradescope,
+            linked from the course Canvas page.</dd>
+          <dt>Attempts</dt><dd><strong>Unlimited.</strong> Each submission replaces the previous one
+            in full. Only your last submission is graded.</dd>
+          <dt>Deliverables</dt><dd><code>prereqs.brg</code>, <code>simplify.brg</code>,
+            <code>scheduler.brg</code>, <code>ledger.brg</code>, <code>planner.brg</code>, and a
+            <code>rationale.md</code> (or <code>.txt</code> or <code>.pdf</code>).</dd>
+          <dt>Reading</dt><dd>The textbook's
+            <a href="../../../../books/pl-design/challenge/challenge.html">Paradigm Challenge</a>
+            chapter is the full specification. The
+            <a href="../../../../books/pl-design/challenge/cost-semantics.html">Cost semantics</a>
+            chapter defines how steps are counted. This page adds the tools and the course rules:
+            how to submit and how the challenge is graded.</dd>
+          <dt>Kickoff</dt><dd><a href="../slides/lecture-32/index.html">Lecture 32 slides</a>.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <h2>The problems <small class="text-muted">the specification</small></h2>
+    <p class="refs text-muted">
+      Full specification:
+      <a href="../../../../books/pl-design/challenge/challenge.html">Textbook &mdash; The Paradigm Challenge</a>
+      &nbsp;|&nbsp; Cost model:
+      <a href="../../../../books/pl-design/challenge/cost-semantics.html">Textbook &mdash; Cost semantics</a>
+    </p>
+    <p>
+      Read the chapter before you start. It gives each problem's input format, output format, bounds,
+      and a worked example. Every input is well formed, so a solution does not need to check its input.
+      Output must match the expected output exactly, line for line.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr><th>Problem</th><th>Submit as</th><th>In short</th><th>Example input</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><a href="../../../../books/pl-design/challenge/challenge.html#prerequisites">Prerequisites</a></td>
+            <td><code>prereqs.brg</code></td>
+            <td>Count the distinct courses that must come before each queried course.</td>
+            <td><a href="examples/prereqs.in" download>prereqs.in</a></td>
+          </tr>
+          <tr>
+            <td><a href="../../../../books/pl-design/challenge/challenge.html#simplify">Simplify</a></td>
+            <td><code>simplify.brg</code></td>
+            <td>Simplify an arithmetic expression tree until no rule applies.</td>
+            <td><a href="examples/simplify.in" download>simplify.in</a></td>
+          </tr>
+          <tr>
+            <td><a href="../../../../books/pl-design/challenge/challenge.html#scheduler">Scheduler</a></td>
+            <td><code>scheduler.brg</code></td>
+            <td>Run jobs round-robin with a fixed quantum and print the order they finish.</td>
+            <td><a href="examples/scheduler.in" download>scheduler.in</a></td>
+          </tr>
+          <tr>
+            <td><a href="../../../../books/pl-design/challenge/challenge.html#ledger">Ledger</a></td>
+            <td><code>ledger.brg</code></td>
+            <td>Apply transfers between accounts, rejecting overdrafts.</td>
+            <td><a href="examples/ledger.in" download>ledger.in</a></td>
+          </tr>
+          <tr>
+            <td><a href="../../../../books/pl-design/challenge/challenge.html#planner">Planner</a></td>
+            <td><code>planner.brg</code></td>
+            <td>Total the credit hours of the courses that must come before each queried course.</td>
+            <td><a href="examples/planner.in" download>planner.in</a></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The examples are the smallest inputs. Gradescope runs larger hidden inputs, up to each problem's
+      bounds. To see how your step count grows, generate bigger inputs in the same format yourself; a
+      short Bridger program can print one. Arrays are new for the challenge and are described in the
+      chapter's <a href="../../../../books/pl-design/challenge/challenge.html#arrays">Arrays</a>
+      section. You do not implement them; the reference interpreter below has them.
+    </p>
+
+    <h2>Running your solutions <small class="text-muted">the tools</small></h2>
+    <p>
+      Use the reference interpreter for the challenge. It is the same build Gradescope uses (the full
+      language, arrays, and the step counter), so its output and step counts match the autograder's.
+      You can run it in two ways.
+    </p>
+
+    <h3>In the browser: the playground</h3>
+    <p>
+      <a class="btn btn-primary" href="playground/index.html">Open the Bridger playground</a>
+    </p>
+    <p>
+      The playground runs the reference interpreter in your browser. Write a program, paste an input
+      into the input box, and run it to see the output and the step count. A runaway program can be
+      stopped with <strong>Stop</strong>. The browser limits recursion to about <strong>400 nested
+      calls</strong> (the command-line interpreter allows 100,000), so the playground is for
+      experimenting and small inputs. Measure large inputs with a prebuilt interpreter.
+    </p>
+
+    <h3>On your machine: prebuilt interpreters</h3>
+    <p>
+      Download the file for your machine. Nothing needs compiling, and Rust is not required.
+    </p>
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr><th>Platform</th><th>Download</th><th>SHA-256</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Windows 10/11 (also ARM Windows, emulated)</td>
+            <td><a href="bin/bridger-windows-x86_64.exe" download>bridger-windows-x86_64.exe</a> (8.3&nbsp;MB)</td>
+            <td class="sha"><code>a2d3e3d5dbbba1c51e2d303bbf70886e59d11622d5dea4b7ba72d7e79470e52b</code></td>
+          </tr>
+          <tr>
+            <td>macOS, Intel and Apple Silicon</td>
+            <td><a href="bin/bridger-macos" download>bridger-macos</a> (4.8&nbsp;MB)</td>
+            <td class="sha"><code>cc72364d1d0b6837aead8f2b8237490ab3f08a0e002b3ac1cb187e6f2b0d4da2</code></td>
+          </tr>
+          <tr>
+            <td>Linux x86-64 (any distribution, WSL)</td>
+            <td><a href="bin/bridger-linux-x86_64" download>bridger-linux-x86_64</a> (2.7&nbsp;MB)</td>
+            <td class="sha"><code>7549596eff7ead17ccceb04e4b4129a09c051cce142c0384fe035bfdadd94262</code></td>
+          </tr>
+          <tr>
+            <td>Linux ARM64 (Raspberry Pi OS 64-bit, ARM VMs)</td>
+            <td><a href="bin/bridger-linux-arm64" download>bridger-linux-arm64</a> (2.4&nbsp;MB)</td>
+            <td class="sha"><code>6b3d98a76e16a829972c3ce3f466972765e7c73b03b7ab897204d7459164ae52</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="text-muted" style="font-size:.92em">
+      Checksums are also in <a href="bin/SHA256SUMS">SHA256SUMS</a>. The files are not code-signed, so
+      your operating system warns the first time you run one; the steps below say what to do.
+    </p>
+    <p>
+      Run the interpreter from a terminal in the folder that holds it, with your program and an input
+      file. <code>--steps</code> prints the step count after the run. Renaming the file to
+      <code>bridger</code> (<code>bridger.exe</code> on Windows) is fine.
+    </p>
+    <p><strong>Windows</strong>, in Command Prompt:</p>
+    <pre><code>bridger-windows-x86_64.exe --steps prereqs.brg &lt; prereqs.in</code></pre>
+    <p>
+      PowerShell has no <code>&lt;</code>, so there use:
+    </p>
+    <pre><code>Get-Content prereqs.in | .\bridger-windows-x86_64.exe --steps prereqs.brg</code></pre>
+    <p>
+      If SmartScreen says &ldquo;Windows protected your PC&rdquo;, choose <strong>More info &rarr; Run
+      anyway</strong>.
+    </p>
+    <p><strong>macOS</strong> (Terminal): first make the file executable and clear the
+      &ldquo;unidentified developer&rdquo; block that a browser download gets, then run it:</p>
+    <pre><code>chmod +x bridger-macos
+xattr -d com.apple.quarantine bridger-macos
+./bridger-macos --steps prereqs.brg &lt; prereqs.in</code></pre>
+    <p><strong>Linux</strong>:</p>
+    <pre><code>chmod +x bridger-linux-x86_64
+./bridger-linux-x86_64 --steps prereqs.brg &lt; prereqs.in</code></pre>
+
+    <div class="panel panel-info">
+      <div class="panel-heading"><strong>What about my own interpreter?</strong></div>
+      <div class="panel-body">
+        <p style="margin-bottom:0">
+          The step count of a program without relations is the same on every correct interpreter, so
+          your own M8 interpreter with the cost counter added gives the same count. It does not have
+          arrays, and a relational program's count depends on the engine that runs it. For numbers to
+          compare with the leaderboard, use the reference interpreter.
+        </p>
+      </div>
+    </div>
+
+    <h2>The rationale</h2>
+    <p>
+      The rationale explains, for each problem, why you chose your solution over solutions in the other
+      paradigms. The chapter's <a href="../../../../books/pl-design/challenge/challenge.html#the-rationale">rationale
+      section</a> describes what it covers. In short, for each problem:
+    </p>
+    <ul>
+      <li><strong>The solution.</strong> Which parts of Bridger it uses, and what each part does.</li>
+      <li><strong>The alternatives.</strong> At least one solution in a different framing, written out
+        or sketched closely enough to compare. A framing you tried and abandoned counts, along with
+        the reason you abandoned it.</li>
+      <li><strong>The comparison.</strong> Why your choice is preferable, along whichever lines the
+        problem makes interesting: ergonomics, efficiency and how hard it was to get, readability,
+        confidence, and how each solution would fare if the problem changed. Step counts must be
+        measured on inputs of at least three sizes.</li>
+    </ul>
+    <p>
+      Judgments can be subjective, as long as the rationale shows what they rest on. A mixed verdict is
+      fine if it says what the answer depends on. Submit it as <code>rationale.md</code>,
+      <code>rationale.txt</code>, or <code>rationale.pdf</code>, one file covering all the problems you
+      solved.
+    </p>
+    <p>
+      Rationales are read before the <strong>Challenge Results</strong> session, where each group
+      presents its solutions and the reasoning behind them.
+    </p>
+
+    <h2>How the challenge is graded</h2>
+    <div class="table-responsive">
+      <table class="table table-bordered grade-table">
+        <thead>
+          <tr><th>Item</th><th>Where</th><th>Points</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Correct solutions</td>
+            <td>Gradescope</td>
+            <td><strong>1 point per problem</strong>, 5 in total. A problem earns its point when its
+              program prints the correct output on <em>every</em> hidden input.</td>
+          </tr>
+          <tr>
+            <td>Rationale file</td>
+            <td>Gradescope</td>
+            <td><strong>1 point</strong> for a non-empty rationale file.</td>
+          </tr>
+          <tr>
+            <td>Rationale and presentation</td>
+            <td>Canvas</td>
+            <td>Graded by hand, from the rationale you submitted and your group's presentation in
+              class.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      The 6 Gradescope points are a completeness check: working programs and a rationale that exists.
+      The substance, how well your rationale argues for your choices, is graded with the
+      presentation. A low step count earns no points by itself.
+    </p>
+
+    <h3>The leaderboard</h3>
+    <p>
+      Gradescope's leaderboard shows, for each problem, the total step count of your program over its
+      hidden inputs. Lower is better. It is optional and for fun; it carries no points. A
+      &ldquo;&mdash;&rdquo; means no correct entry for that problem, wherever it sorts. Entries appear
+      under a pseudonym you choose when you submit. <strong>Pick a pseudonym that does not identify
+      you.</strong>
+    </p>
+
+    <h2>Submitting</h2>
+    <p>
+      Upload any of these files to the <strong>Paradigm Challenge</strong> assignment on Gradescope
+      (linked from Canvas). File names are matched without regard to case.
+    </p>
+    <ul>
+      <li><code>prereqs.brg</code></li>
+      <li><code>simplify.brg</code></li>
+      <li><code>scheduler.brg</code></li>
+      <li><code>ledger.brg</code></li>
+      <li><code>planner.brg</code></li>
+      <li><code>rationale.md</code>, <code>rationale.txt</code>, or <code>rationale.pdf</code></li>
+    </ul>
+    <p>
+      You may submit any subset, for instance to check one problem early. <strong>Each submission
+      replaces the whole set</strong>, though: a file you leave out of a resubmission is no longer part
+      of your submission. Re-upload every file you want kept each time.
+    </p>
+    <p>
+      If you work in a group, one member submits and adds the others to the submission in Gradescope,
+      so that every member receives the grade. Groups may have up to 3 students.
+    </p>
+    <p>
+      See the <strong>Course Project Policies</strong> on the
+      <a href="../../fall26.html">main course page</a> for the collaboration and generative-AI rules.
+      As there, you are responsible for explaining your solutions, including why each one performs as
+      well as it does.
+    </p>
+
+    <footer class="text-center">
+      CSCI 305 &middot; Concepts of Programming Languages &middot;
+      <a href="../../fall26.html">Course home</a>
+    </footer>
+
+  </div>
+</body>
+</html>

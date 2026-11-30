@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -286,7 +286,7 @@ items after it never run.</p>
 }</code></pre>
 <p>The <code>Option&lt;Ty&gt;</code> on a <code>Let</code> is an optional type annotation; the evaluator ignores it — it is read by
 the type checker we implement in
-<a href="../types/type-checker.html">Part VI</a><!-- xref:../types/type-checker.md -->.</p>
+<a href="../types/type-checker.html">Part VI</a>.</p>
 <p>Two tools do the work of both arms:</p>
 <ul>
 <li><strong>Look a name up</strong> with <code>env.lookup(name)</code>, which returns <code>Some(v)</code> when the name is in scope and
@@ -350,14 +350,14 @@ chain. When a block ends, evaluation simply stops using the child node and goes 
 chain it already held; there is no unwinding to do and nothing to copy back, because the parent was
 never altered. Discarding the block’s bindings is just dropping a reference to the front of the
 chain. The store is threaded out precisely because it <em>is</em> changed by evaluation, and that is the
-distinction <a href="../imperative/mutation.html">Part IV</a><!-- xref:../imperative/mutation.md --> turns on.</p>
+distinction <a href="../imperative/mutation.html">Part IV</a> turns on.</p>
 </details>
 <details>
 <summary>A block <code>let x = e_1; rest</code> computes the same value as applying <code>λx. rest</code> to <code>e_1</code>. Since the two agree, why does the milestone still implement a block arm rather than desugaring <code>let</code> to a function call?</summary>
 <p>The equivalence, which is Landin’s, holds because both evaluate <code>e_1</code>, bind the result to <code>x</code>, and
 evaluate the body in the extended environment — the block arm’s <code>extend</code> is exactly the environment
 step a function call will make when
-<a href="../functions/functions.html">Part V</a><!-- xref:../functions/functions.md --> arrives. Bridger keeps
+<a href="../functions/functions.html">Part V</a> arrives. Bridger keeps
 <code>let</code> a form of its own because binding is available from the first block a program writes, before
 functions exist, so the evaluator needs a rule for it that does not depend on a feature two parts
 away; desugaring <code>let</code> to a call would make the whole binding mechanism wait on closures. It costs
@@ -374,7 +374,7 @@ wherever it is read. Two bindings that do not mention each other are independent
 mentions the other reads a fixed value, not a value the second could have altered. Order becomes
 observable only once a step can <em>change</em> something a later step reads — a cell whose contents one
 binding writes and another reads — which is the mutation of
-<a href="../imperative/mutation.html">Part IV</a><!-- xref:../imperative/mutation.md -->. Until then the language
+<a href="../imperative/mutation.html">Part IV</a>. Until then the language
 is order-insensitive in this sense, which is exactly what a read-only environment buys and what the
 threaded store gives up.</p>
 </details>

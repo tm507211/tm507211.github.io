@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -406,10 +406,10 @@ way <a href="../binding/lexical-scope.html">Part III</a> resolved the names in n
 when <a href="functions.html">first-class functions</a> gave E-Lam its environment. There is nothing to build in
 this chapter; the <code>Lambda</code> and <code>Call</code> arms that run the programs of <a href="closures.html">closures</a> already
 implement it.</p>
-<p>The decision is permanent for a reason in Part VI. The type checker built there<!-- xref:../types/type-checker.md -->
-checks a function body once, before the program runs, against the types of the names in scope where
-the body is written. A function’s free names are found in its definition’s environment, so their
-types are found in the definition’s types, and the checker can give <code>scaled</code> the type
+<p>The decision is permanent for a reason in Part VI. The <a href="../types/type-checker.html">type checker</a>
+built there checks a function body once, before the program runs, against the types of the names in
+scope where the body is written. A function’s free names are found in its definition’s environment,
+so their types are found in the definition’s types, and the checker can give <code>scaled</code> the type
 <code>fn(Int) -&gt; Int</code> by reading it. Take away the top-level <code>scale</code> and give the program two callers:</p>
 <pre><code class="language-text">fn scaled(x: Int) -&gt; Int = x * scale;
 

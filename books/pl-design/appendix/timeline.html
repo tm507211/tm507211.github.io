@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -202,9 +202,19 @@
      1954-1957.
      The Manchester Baby and the EDSAC have no entries on purpose: this appendix
      indexes languages and ideas, and those are machines.
-     Dates are approximate where a language evolved over years. Status: starter
-     set — extend as chapters are authored, and give dates and attributions a
-     citation pass before publication.
+     Dates are approximate where a language evolved over years.
+     2026-11-29 sweep (every year named in chapter prose): added Turing/Rice,
+     Tarski + van Emden-Kowalski, call by name/thunks, Landin, Robinson, Hoare's
+     records, exceptions, Strachey, Algol 68, Codd, Parnas, Backus, Floyd, type
+     classes; dated cost semantics. Removed Linear logic (mentioned nowhere in
+     the book). Java retargeted to structs.md (traits-inheritance never names
+     it). Each entry's date/attribution is the linked chapter's. Secondary
+     candidates not yet entries: Reynolds 1974, Wright-Felleisen 1994,
+     Pierce-Turner 2000, Bohm-Jacopini 1966, Goldstine-von Neumann 1948 / Wheeler
+     1952 subroutines, Steele 1977 tail calls, Burstall 1969 / SASL 1976,
+     Nicolas 1982, impedance mismatch 1984 / LINQ 2006, Liskov-Wing 1994,
+     Wadler-Findler 2009. Give dates and attributions a citation pass before
+     publication.
 -->
 <p>History in this book is not kept in one place. Each idea is introduced where it becomes relevant —
 Church at first-class functions, Scheme at closures, Liskov at algebraic data types — because an
@@ -222,6 +232,11 @@ their shape from this format, worked out in logic before there were programs to 
 definition, application, substitution. It predates electronic computers entirely, and yet every
 language with first-class functions is a descendant.<br>
 <a href="../functions/functions.html">First-class functions</a></p>
+<p><strong>Undecidability</strong> · Turing, 1936; Rice, 1953. No algorithm decides, for every program, whether it
+stops, and Rice’s theorem extends the result to every non-trivial question about the function a
+program computes. A checker that always finishes must be wrong about some programs, and its
+designer chooses which way.<br>
+<a href="../types/motivation.html">Why types?</a></p>
 <p><strong>Symbolic notation for machine orders</strong> · Britten and Booth, <em>Coding for A.R.C.</em>, 1947. Write a
 letter for an operation instead of a number, and let a program work out the bits — among the
 earliest documented cases of bookkeeping handed from the programmer to the machine. On the EDSAC the
@@ -238,14 +253,19 @@ forerunner of the assembler, in 42 orders.<br>
 the economics of programmer time. The early automatic-programming systems ran five to ten times
 slower than hand-coding, which is why the argument had to be had at all.<br>
 <a href="../foundations/history.html">From machine code to high-level languages</a></p>
-<p><strong>Fortran</strong> · Backus and team, 1954–1957. The first widely used high-level language, and the first
-serious argument that a compiler could generate code good enough that humans need not write
-assembly. It shipped with an optimizing compiler because nothing less would have been accepted and
-widely used.<br>
+<p><strong>Fortran</strong> · Backus and team, 1954–1957. Frequently called the first widely used high-level
+language, and an early, serious argument that a compiler could generate code good enough that humans
+need not write assembly. It shipped with an optimizing compiler because nothing less would have been
+accepted and widely used.<br>
 <a href="../foundations/history.html">From machine code to high-level languages</a></p>
+<p><strong>Fixed points</strong> · Tarski, 1955. A theorem of lattice theory: every monotone function on a lattice
+of sets has a least fixed point. Van Emden and Kowalski (1976) used it to give a logic program its
+meaning as the least set of facts its rules map to itself, which is also a way to compute that
+set.<br>
+<a href="../relations/fixpoint.html">Evaluating relations: the least fixpoint</a></p>
 <p><strong>Lisp</strong> · McCarthy, 1958. Programs as data, functions as values, garbage collection, recursion as
-the primary control structure. Also the origin of <strong>dynamic scope</strong> — largely an artifact of how the
-first interpreter resolved variables, later understood as a bug rather than a design.<br>
+the primary control structure. Also the origin of <strong>dynamic scope</strong>, largely an artifact of how the
+first interpreter resolved variables.<br>
 <a href="../functions/functions.html">First-class functions</a> · <a href="../functions/scope.html">Static vs. dynamic scope</a></p>
 <p><strong>Algol 60</strong> · international committee, 1960. Block structure, nested scope, and the BNF grammar
 notation used to define it — the moment syntax itself became something you specify formally rather
@@ -255,18 +275,58 @@ ahead of any implementation, and its <code>begin</code>/<code>end</code> grouped
 however, the block and formal syntax definition were introduced in Algol 60.<br>
 <a href="../foundations/history.html">From machine code to high-level languages</a> · <a href="../foundations/syntax-semantics.html">Syntax and semantics</a> · <a href="../binding/environments.html">Environments and <code>let</code></a></p>
 <h2 id="1960s70s--structure-objects-and-types"><a class="header" href="#1960s70s--structure-objects-and-types">1960s–70s — structure, objects, and types</a></h2>
+<p><strong>Call by name, and the thunk</strong> · Algol 60, 1960; Ingerman, 1961. An Algol 60 argument passed by
+name is re-evaluated in the caller’s environment at every use. Ingerman compiled each one into a
+small routine, and the title of his paper, “Thunks”, became the name for any computation packaged
+to run later. Call by need, which evaluates the argument once and remembers it, is usually credited
+to Wadsworth’s 1971 thesis.<br>
+<a href="../functions/calls.html">Evaluating function calls</a></p>
+<p><strong>Environments and closures</strong> · Landin, 1964 and 1966. A machine for evaluating λ-expressions whose
+state includes an environment of name/value pairs, and whose function values are <em>closures</em>: the
+λ-expression together with the environment it was evaluated in. Landin’s 1966 paper reads a block
+beginning <code>let x = e</code> as the application of a function to <code>e</code>.<br>
+<a href="../binding/environments.html">Environments and <code>let</code></a> · <a href="../functions/closures.html">Closures</a></p>
+<p><strong>Resolution and unification</strong> · Robinson, 1965. A single inference rule for proving theorems
+mechanically, and with it an algorithm that finds the most general way to make two expressions
+containing variables equal. The same algorithm matches a rule against facts and solves for
+types.<br>
+<a href="../relations/datalog.html">Declarative programming</a> · <a href="../relations/unification.html">Unification</a> · <a href="../types/type-checker.html">A type checker</a></p>
+<p><strong>Records</strong> · Hoare, 1965. A proposal to add records to Algol 60: a program declares record classes,
+each listing named fields, and every record belongs to exactly one class. Hoare later counted the
+null reference, which he added to ALGOL W in the same year, as his “billion-dollar mistake”.<br>
+<a href="../objects/structs.html">Structs with methods</a> · <a href="../adt/adts.html">Sum and product types</a></p>
+<p><strong>Exceptions</strong> · PL/I’s <code>ON</code>-units, mid-1960s; Goodenough, 1975. PL/I is among the first languages
+to build the handling of unusual conditions into the language, and Goodenough’s paper gave the
+subject its systematic treatment a decade later.<br>
+<a href="../eval/error-handling.html">Error handling</a></p>
+<p><strong>First-class functions, named</strong> · Strachey, 1967. Lecture notes that sort a language’s values into
+first- and second-class by what a program may do with them, and observe that Algol’s procedures are
+second-class. The same notes distinguish ad hoc polymorphism from parametric.<br>
+<a href="../functions/functions.html">First-class functions</a> · <a href="../types/polymorphism.html">Function types and polymorphism</a> · <a href="../objects/traits-inheritance.html">Traits vs. inheritance</a></p>
 <p><strong>Simula 67</strong> · Dahl and Nygaard. Classes, objects, and inheritance, invented to simulate real-world
 systems — objects were a <em>modelling</em> idea before they were a software-engineering one.<br>
 <a href="../objects/structs.html">Structs with methods</a> · <a href="../objects/traits-inheritance.html">Traits vs. inheritance</a></p>
 <p><strong>“Go To Statement Considered Harmful”</strong> · Dijkstra, 1968. The argument that unrestricted jumps make
 programs impossible to reason about, and the case for structured control flow.<br>
 <a href="../imperative/conditionals-loops.html">Conditionals and loops</a></p>
+<p><strong>Algol 68</strong> · van Wijngaarden and colleagues, 1968; revised report 1976. A program built from
+<em>units</em>, each with a value and a type, and a type of its own, <code>void</code>, for constructs written for
+their effect. Expressions had been Lisp’s arrangement since 1960; Algol 68 carried them into the
+imperative, block-structured line.<br>
+<a href="../imperative/control-flow.html">Expressions, statements, and blocks</a></p>
 <p><strong>Type inference</strong> · Hindley 1969, Milner 1978, Damas–Milner 1982. You need not write types down for
 a checker to know them; the principal type can be computed.<br>
 <a href="../types/polymorphism.html">Function types and polymorphism</a></p>
 <p><strong>Pascal</strong> · Wirth, 1970. Static typing as a discipline for ordinary programmers, and a generation
 of students taught that the compiler catches your mistakes.<br>
 <a href="../types/motivation.html">Why types?</a></p>
+<p><strong>The relational model</strong> · Codd, 1970. Data stored as relations, sets of rows of equal length, and
+queried by describing the rows wanted, leaving the system to find them.<br>
+<a href="../relations/datalog.html">Declarative programming</a></p>
+<p><strong>Information hiding</strong> · Parnas, 1972. Divide a program by the design decisions likely to change,
+each module concealing one decision from the others, so that changing the decision changes one
+module.<br>
+<a href="../objects/dispatch.html">Dispatch and encapsulation</a></p>
 <p><strong>C</strong> · Ritchie, 1972. Written so that an operating system need not be coded in assembler, and
 classed among the high-level languages of its day; it is now routinely called low-level. What
 constitutes a high-level language moved, while little about C itself changed.<br>
@@ -291,6 +351,14 @@ semantics this book builds.<br>
 <p><strong>ML</strong> · Milner and colleagues, from 1973. Type inference, algebraic data types, pattern matching,
 and the slogan this book’s Part VI is organized around: <em>well-typed programs don’t go wrong.</em><br>
 <a href="../types/soundness.html">Soundness, informally</a> · <a href="../adt/pattern-matching.html">Pattern matching</a></p>
+<p><strong>“Can Programming Be Liberated from the von Neumann Style?”</strong> · Backus, delivered 1977, published
+1978. The Turing Award lecture of Fortran’s designer, arguing that languages built around the
+assignment statement inherit the bottleneck between a computer’s processor and its store, and
+proposing programs built by combining functions.<br>
+<a href="../functions/functional-programming.html">Programming functionally</a></p>
+<p><strong>“The Paradigms of Programming”</strong> · Floyd, 1978. The Turing Award lecture that brought the word
+<em>paradigm</em> into programming, borrowed from Kuhn’s account of how a science frames its problems.<br>
+<a href="../foundations/paradigms.html">The paradigm branches</a></p>
 <h2 id="1980s--semantics-logic-and-fixpoints"><a class="header" href="#1980s--semantics-logic-and-fixpoints">1980s — semantics, logic, and fixpoints</a></h2>
 <p><strong>Hope</strong> · Burstall, MacQueen, Sannella, 1980. Algebraic data types and pattern matching as a
 language’s primary way of building and taking apart data.<br>
@@ -305,31 +373,36 @@ guarantees termination — exactly the choice this book’s relational sublangua
 <p><strong>Semi-naïve evaluation</strong> · Bancilhon and others, mid-1980s. Compute a least fixpoint without
 re-deriving what you already know: only consider facts new in the previous round.<br>
 <a href="../relations/fixpoint.html">Evaluating relations: the least fixpoint</a></p>
-<p><strong>Linear logic</strong> · Girard, 1987. A logic where assumptions are <em>consumed</em> when used. Decades later
-this becomes the theory behind ownership and borrowing.<br>
-<a href="rust-reference.html">Appendix A</a> · <a href="../types/motivation.html">Why types?</a></p>
+<p><strong>Type classes</strong> · Wadler and Blott, 1989. A program declares a class of types that support some
+operations, and each type joins the class with its own definitions, so overloading such as
+arithmetic and equality stops being a special case built into the language.<br>
+<a href="../objects/traits-inheritance.html">Traits vs. inheritance</a></p>
 <h2 id="1990s2000s--the-modern-settlement"><a class="header" href="#1990s2000s--the-modern-settlement">1990s–2000s — the modern settlement</a></h2>
 <p><strong>Haskell</strong> · committee, from 1990. Purity and laziness taken seriously enough to find out what they
 actually cost.<br>
 <a href="../functions/functional-programming.html">Programming functionally</a> · <a href="../functions/calls.html">Evaluating function calls</a></p>
-<p><strong>Java</strong> · 1995. Static types, garbage collection, and single inheritance with interfaces for the
-mainstream — and, in time, the standard exhibit for the costs of classical inheritance.<br>
-<a href="../objects/traits-inheritance.html">Traits vs. inheritance</a></p>
+<p><strong>Java</strong> · 1995. Static types, garbage collection, and classes for the mainstream: a class body
+holds its fields and methods together, and methods reach their receiver through an implicit
+<code>this</code>.<br>
+<a href="../objects/structs.html">Structs with methods</a></p>
+<p><strong>Cost semantics</strong> · Knuth, 1968; Cook and Reckhow, 1973; Wegbreit, 1975; Blelloch and Greiner,
+1996. A program’s cost stated without a particular machine: first as timings on an imaginary
+computer, then as charges on an abstract machine’s instructions, then derived from the program text,
+and finally carried by the evaluation rules themselves, so that a derivation yields a cost along
+with a value.<br>
+<a href="../challenge/cost-semantics.html">Cost semantics</a></p>
 <p><strong>Gradual typing</strong> · Siek and Taha, 2006. A principled account of how typed and untyped code can
 coexist in one program, and what the boundary between them must cost.<br>
 <a href="../types/dynamic-gradual.html">Dynamic and gradual typing</a></p>
 <h2 id="2010s--composition-over-hierarchy"><a class="header" href="#2010s--composition-over-hierarchy">2010s — composition over hierarchy</a></h2>
 <p><strong>Go</strong> · 2009, and <strong>Rust</strong> · 1.0 in 2015. Both reject classical inheritance in favour of
-composition plus interfaces/traits. Rust additionally makes ownership a checked, substructural
-discipline — linear logic arriving in a production language.<br>
+composition plus interfaces/traits. Rust additionally checks ownership and borrowing when a program
+is compiled.<br>
 <a href="../objects/traits-inheritance.html">Traits vs. inheritance</a> · <a href="rust-reference.html">Appendix A</a></p>
 <p><strong>TypeScript</strong> · 2012. Gradual typing at industrial scale, layered onto a language never designed
 for it.<br>
 <a href="../types/dynamic-gradual.html">Dynamic and gradual typing</a></p>
 <h2 id="ideas-without-a-single-date"><a class="header" href="#ideas-without-a-single-date">Ideas without a single date</a></h2>
-<p><strong>Cost semantics</strong> · abstract cost models that count reduction steps rather than seconds, making
-“how expensive is this program?” a question about the <em>semantics</em> instead of the hardware.<br>
-<a href="../challenge/cost-semantics.html">Cost semantics</a></p>
 <p><strong>Dynamic scope’s deliberate survivors</strong> · exception handlers, thread-local variables, Emacs Lisp’s
 <code>defvar</code>, and effect handlers all resolve at the call site on purpose. Dynamic scope failed as a
 language-wide default while remaining the right semantics in the small.<br>

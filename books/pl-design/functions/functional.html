@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -485,7 +485,7 @@ combines it with each integer. Graham Hutton’s <a href="https://people.cs.nott
 fold</a> (1999) describes fold as a “standard operator
 that encapsulates a simple pattern of recursion for processing lists”. Recursion over a list itself
 needs a way to take a list apart into its first element and the rest, which is the pattern matching
-of <a href="../adt/pattern-matching.html">Part VIII</a><!-- xref:../adt/pattern-matching.md -->; with it, <code>map</code>,
+of <a href="../adt/pattern-matching.html">Part VIII</a>; with it, <code>map</code>,
 <code>filter</code>, and <code>fold</code> can be written in Bridger in a few lines each.</p>
 <p><code>fold_range</code> differs from <code>sum_to</code> in where its recursive call sits. <code>sum_to</code>’s call is an operand
 of <code>+</code>, so the caller still has work to do when it returns. <code>fold_range</code>’s call <em>is</em> the result:
@@ -510,7 +510,7 @@ recursion, the lambda provides capture.</p>
 Typed calculi used in the theory of programming languages often take this route, for the reason
 the next subsection gives.</p>
 <h3 id="recursion-and-types"><a class="header" href="#recursion-and-types">Recursion and types</a></h3>
-<p>Part VI’s checker<!-- xref:../types/type-checker.md --> accepts the top-level <code>fact</code>, the
+<p><a href="../types/type-checker.html">Part VI’s checker</a> accepts the top-level <code>fact</code>, the
 knot through the store, and <code>fold_range</code>. It rejects <code>f(f, 5)</code>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.22222em;">Y</span></span></span></span>, and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.07153em;">Z</span></span></span></span>, each with the same
 error: <code>cannot construct the infinite type</code>. In <code>me(me, n - 1)</code>, <code>me</code> is called with itself as an
 argument. If <code>me</code> had a type <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.13889em;">T</span></span></span></span>, that type would have to be a function type whose first parameter

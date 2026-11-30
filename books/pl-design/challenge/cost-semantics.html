@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -180,40 +180,345 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="cost-semantics"><a class="header" href="#cost-semantics">Cost Semantics</a></h1>
-<!-- Under-construction banner partial. Add it to the top of an incomplete page
-     with mdBook's include directive pointing at this file
-     (../includes/under-construction.md from a chapter). Styled by
-     css/under-construction.css. Kept as one HTML block (no blank lines) so
-     pulldown-cmark passes it through verbatim. Do NOT write the include
-     directive literally in this comment: the links preprocessor rewrites it
-     even inside comments, and the file would include itself (cyclic include). -->
-<div class="under-construction" role="note" aria-label="This page is under construction and incomplete.">
-  
-<hr>
-  
-<p class="uc-label">
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-    Under Construction
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-  </p>
-
-  
-<hr>
-</div>
-
 <!-- AUTHORING NOTE (not rendered)
-     spec §16.
-     Status: placeholder — spine authored just-in-time.
+     Lecture: Challenge Kickoff, with challenge.md. Opens Part X.
+     SEAM: big-step.md gave e ⇓ v and stuckness; fixpoint.md showed that firing counts depend on
+     the strategy (naive 31 vs semi-naive 9) and deferred the cost model here. challenge.md uses
+     the count as its scoreboard; synthesis.md measures the paradigms chapter's reachability.
+     THROUGHLINE: the cost of a run is the size of its derivation, a number the semantics already
+     determines; three side conditions (match, natives that walk a list, relations) are added
+     back, and only the relational one depends on the engine.
+     MODEL = Appendix D "Cost semantics" = the reference's `cost` feature
+     (interpreter/tests/cost.rs). Natives that walk a list charge per element (user 2026-11-29);
+     relations: one per unification attempt (joins and the query scan), per rule instance before
+     filters, per round (user 2026-11-29).
+     EXAMPLES run 2026-11-29, reference, release --features m8,cost, stdin </dev/null:
+       reverse with range(0, n): accumulator 147 / 1317 / 13017, append 191 / 6266 / 512516 for
+       n = 10 / 100 / 1000 (difference n(n-1)/2 - 1). Expression counts with main's 3 wrapper
+       steps removed: (1 + 2) * 4 = 5; if 1 < 2 { 3 } else { 4 / 0 } = 6; false and 1 / 0 == 0
+       = 2; the match on (1, 2) = 12. Family fixpoint: 26 evaluation + 23 attempts + 9 instances
+       + 4 rounds + 9-fact query scan = 71.
+     CITATIONS (Crossref 2026-11-29, no quotations): Cook & Reckhow, "Time bounded random access
+       machines," JCSS 7:4 (1973) 354-375, doi 10.1016/S0022-0000(73)80029-7. Wegbreit,
+       "Mechanical program analysis," CACM 18:9 (1975) 528-539, doi 10.1145/361002.361016.
+       Blelloch & Greiner, "A provable time and space efficient implementation of NESL," ICFP
+       '96, 213-225, doi 10.1145/232627.232650.
+     WEAKER EVIDENCE (from knowledge, not re-read): Knuth's MIX timings in units of u, TAOCP vol. 1
+       (1968); Cook & Reckhow considering both a constant and a logarithmic cost per operation;
+       Wegbreit's METRIC deriving closed-form costs for Lisp programs; Blelloch & Greiner's
+       semantics carrying total work and the longest dependent chain.
+     SCOPE: parallel cost is described, not named (no "work/span"); amortized analysis not named.
+     Status: draft authored 2026-11-29, awaiting review.
 -->
-<!-- Stubbed content, hidden while this page is under construction.
-     Remove this opening line and the closing marker below to restore it.
-This chapter will cover:
+<p>Here are two ways to reverse a list in Bridger. The first carries an accumulator and puts each
+element on its front; the second reverses the tail and appends the head at the end:</p>
+<pre><code class="language-text">fn rev(xs: [Int], acc: [Int]) -&gt; [Int] = match xs {
+    [] =&gt; acc,
+    h :: t =&gt; rev(t, h :: acc),
+};
 
-- The **abstract cost model** (spec §16): cost = number of inference-rule firings in a derivation.
-- **Implementation-independent** for the functional/imperative core; **interpreter-specific** for
-  the relational fragment — and why.
-- Cost semantics as a real PL concept in its own right, with the scoreboard as one application.
--->
+fn rev2(xs: [Int]) -&gt; [Int] = match xs {
+    [] =&gt; [],
+    h :: t =&gt; rev2(t) ++ [h],
+};
+</code></pre>
+<p>Both return the same list for every input, and both read as a direct statement of what reversal
+is. Run on the reference interpreter with its step counter turned on, reversing <code>range(0, n)</code>
+costs:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right">n</th><th style="text-align: right"><code>rev(xs, [])</code></th><th style="text-align: right"><code>rev2(xs)</code></th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">10</td><td style="text-align: right">147</td><td style="text-align: right">191</td></tr>
+<tr><td style="text-align: right">100</td><td style="text-align: right">1,317</td><td style="text-align: right">6,266</td></tr>
+<tr><td style="text-align: right">1,000</td><td style="text-align: right">13,017</td><td style="text-align: right">512,516</td></tr>
+</tbody>
+</table>
+</div>
+<p>The first column grows by 13 steps per element. The second grows with the square of the length:
+at a thousand elements it costs about forty times as much. A stopwatch would show a gap of the same
+shape, though its numbers would change with the machine, the build of the interpreter, and whatever
+else the computer was doing at the time.</p>
+<p>The table raises these questions:</p>
+<ul>
+<li><strong>What is a step?</strong> The count has to be defined by something every reader can check, and it
+should not depend on how fast any particular machine runs.</li>
+<li><strong>Would another interpreter give the same numbers?</strong> Two correct interpreters can be built very
+differently. Which counts survive the change of implementation?</li>
+<li><strong>What does a query cost?</strong> The relational engine of Part VII computes a whole set of facts
+before it answers. How does that work show up in the count?</li>
+</ul>
+<h2 id="counting-the-work"><a class="header" href="#counting-the-work">Counting the work</a></h2>
+<p>The idea that a program’s cost can be stated without running it on a particular machine is older
+than most programming languages. Donald Knuth’s <em>The Art of Computer Programming</em> (volume 1, 1968)
+analyses its algorithms on MIX, an imaginary computer whose instructions each take a stated
+number of time units, so that a program’s running time is a formula in its inputs that any reader
+can recompute. Stephen Cook and Robert Reckhow’s
+“<a href="https://doi.org/10.1016/S0022-0000(73)80029-7">Time Bounded Random Access Machines</a>” (1973)
+abstracts further: a machine with an unbounded memory of registers, where each instruction is
+charged a cost. They considered both a constant charge per instruction and a charge that grows
+with the size of the numbers involved, since adding two thousand-digit numbers is not the same
+work as adding two small ones. The constant-charge machine is the model most analyses of
+algorithms have used since.</p>
+<p>Those models count the instructions of a machine. Ben Wegbreit’s “<a href="https://doi.org/10.1145/361002.361016">Mechanical Program
+Analysis</a>” (1975) took the count to the program text: his
+system read Lisp programs and derived formulas for their cost from the program’s structure. Guy
+Blelloch and John Greiner’s semantics for the parallel language NESL (“<a href="https://doi.org/10.1145/232627.232650">A Provable Time and Space
+Efficient Implementation of NESL</a>”, 1996) put the count into
+the semantics itself. Its evaluation rules carry costs alongside values, so the derivation of a
+program’s value also derives what the program costs, and the paper proves that an implementation
+achieves that cost on a real machine, up to a constant factor. A semantics that assigns costs this
+way is a <strong>cost semantics</strong>.</p>
+<h2 id="the-size-of-a-derivation"><a class="header" href="#the-size-of-a-derivation">The size of a derivation</a></h2>
+<p><a href="../eval/big-step.html">Program semantics</a> defined evaluation by rules: <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⇓</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span> holds when a
+derivation tree proves it, one rule instance at each node. A tree-walking interpreter builds that
+tree as it runs, one call of <code>eval_expr</code> per node. The tree is already a record of the work done,
+so the cost of an evaluation can be taken to be the number of its nodes.</p>
+<p>The count can be written into the judgment. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0435em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">e</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8491em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span> says that <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">e</span></span></span></span> evaluates to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span> by a
+derivation of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.03148em;">k</span></span></span></span> nodes, and each rule adds one for itself to the counts of its premises:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.5597em;vertical-align:-0.9835em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.677em;"><span style="top:-2.2459em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8641em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal">n</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9485em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord textsf">E-Lit</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:2em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5761em;"><span style="top:-2.2109em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊕</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mbin mtight">+</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⊕</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:1em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:1em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathbb">Z</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9835em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord textsf">E-Arith</span></span><span class="mclose">)</span></span></span></span></span></p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.5597em;vertical-align:-0.9835em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.5761em;"><span style="top:-2.2109em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord text"><span class="mord texttt">if</span></span><span class="mspace"> </span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mord text"><span class="mord texttt">then</span></span><span class="mspace"> </span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mord text"><span class="mord texttt">else</span></span><span class="mspace"> </span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mbin mtight">+</span><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mbin mtight">+</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord text"><span class="mord texttt">true</span></span><span class="mspace" style="margin-right:1em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel"><span class="mrel">⇓</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8991em;"><span style="top:-3.113em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.03148em;">k</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3173em;"><span style="top:-2.357em;margin-left:-0.0315em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.9835em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord textsf">E-If-True</span></span><span class="mclose">)</span></span></span></span></span></p>
+<p>Nothing else about the rules changes: every rule of Appendix D gets the same annotation, and the
+count of the conclusion is one more than the sum of its premises’. <code>(1 + 2) * 4</code> costs 5: two
+instances of E-Arith and three literals. <code>if 1 &lt; 2 { 3 } else { 4 / 0 }</code> costs 6: the E-If-True, the
+comparison and its two literals, and the then-branch <code>{ 3 }</code>, which is two nodes, an E-Block and
+the literal inside it. The else-branch adds
+nothing, because no premise of E-If-True names it, and the division by zero inside it never runs.
+For the same reason <code>false and 1 / 0 == 0</code> costs 2, E-And-False over the literal <code>false</code>.</p>
+<p>The reversal table follows from the same counting. Each recursive call of <code>rev</code> costs 12 steps:
+six for the call <code>rev(t, h :: acc)</code> (the application, the callee <code>rev</code>, the argument <code>t</code>, and the
+three nodes of <code>h :: acc</code>), and six in the body (the <code>match</code>, its scrutinee <code>xs</code>, and the four
+steps of trying the two patterns, described below). The table’s programs reverse <code>range(0, n)</code>,
+and <code>range</code> charges one step per element it builds, which is where the thirteenth step per element
+comes from.</p>
+<p><code>rev2</code> also costs 12 steps per call before <code>++</code> is counted: <code>rev2(t) ++ [h]</code> is the <code>++</code> node, the
+three nodes of the call <code>rev2(t)</code>, and the two of the list <code>[h]</code>, the same six that <code>rev</code>’s call
+has. What <code>rev2</code> adds is the work of <code>++</code> itself. Appending to a list copies its left operand, so
+<code>rev2(t) ++ [h]</code> charges the length of <code>rev2(t)</code>, and over a list of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> elements those charges
+sum to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">n</span><span class="mopen">(</span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">1</span><span class="mclose">)</span><span class="mord">/2</span></span></span></span>. That sum is the difference between the two columns,
+except for one step: <code>rev</code> starts with an extra argument, the <code>[]</code> in <code>rev(xs, [])</code>, and so costs
+one step more at its first call.</p>
+<h3 id="what-the-tree-leaves-out"><a class="header" href="#what-the-tree-leaves-out">What the tree leaves out</a></h3>
+<p>Some computations happen in side conditions of the rules, which a bare count of rule instances
+would charge nothing. Bridger’s count adds each one back.</p>
+<p><strong>Matching.</strong> E-Match has premises of the form <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathrm">match</span></span><span class="mopen">(</span><span class="mord mathnormal">p</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">v</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.02778em;">θ</span></span></span></span>, computed by the
+clauses of <a href="../adt/pattern-matching.html">Pattern matching</a>. Each pattern tried against a value is
+one step, so the tuple pattern <code>(x, y)</code> against <code>(1, 2)</code> costs three: the tuple and its two
+variables. An arm that fails to match still pays for the steps it took to fail:</p>
+<pre><code class="language-text">match (1, 2) { (0, y) =&gt; y, (x, y) =&gt; x + y }
+</code></pre>
+<p>costs 12: E-Match, the scrutinee’s three nodes (the tuple and its two literals), two steps for the
+first arm (the tuple, then the
+literal <code>0</code>, which does not match <code>1</code>), three for the second, and three for its body.</p>
+<p><strong>Prelude functions.</strong> The prelude’s functions are built into the interpreter, so their own work
+leaves no derivation to count, and charging each call one step would be the simplest rule. That
+rule would make <code>contains</code> a single step on a list of any length, and a search that keeps its
+visited nodes in a list would cost the same as one that keeps them in a structure built for
+lookup. Bridger instead charges a primitive for the elements it walks, so that the count rises
+with the work a call does, as it does for code the program writes itself.</p>
+<p>A primitive such as <code>abs</code> or <code>head</code> is one step. A primitive that walks a list is charged one step
+per element it walks, on top of the call’s own step: <code>len</code> and <code>range</code> pay for every element, and
+<code>contains</code> for the elements it compares before it finds a match. <code>map</code>, <code>filter</code>, and <code>fold</code> pay
+one step per element they visit, on top of the usual cost of each call to the function they were
+handed. List <code>++</code> is charged its left operand’s length. Environment and store lookups stay one
+step, though an interpreter may search a chain of environments to find a name.</p>
+<p><strong>Relations.</strong> A query reads <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span>, the least set of facts closed under the rules, and
+computing that set is the work of the <a href="../relations/fixpoint.html">least fixpoint</a>. Unification plays
+the part for relations that matching plays for patterns: each attempt to unify an atom with a fact
+is one step, whether or not it succeeds. Computing <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span> charges one step per unification
+attempt, one step per rule instance found (each substitution that satisfies a rule’s generators,
+counted before its filters are evaluated), and one step per round. The filters themselves are
+charged as ordinary evaluation. A query then costs one attempt per fact of its relation. An engine
+that keeps <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span> until the next <code>add</code> or <code>clear</code> pays for computing it once, but every
+query still pays to scan it.</p>
+<p>The family tree of the fixpoint chapter, with five <code>add</code>s and one <code>solutions</code> query, costs 71
+steps: 26 to evaluate the program’s expressions, 23 unification attempts and 9 rule instances
+over 4 rounds to compute the ancestors, and 9 attempts for the query to scan them.</p>
+<h3 id="which-counts-are-portable"><a class="header" href="#which-counts-are-portable">Which counts are portable</a></h3>
+<p>Evaluation in Bridger is deterministic: every rule with several premises evaluates them left to
+right and threads the store between them, so a program and its input determine a unique
+derivation. Two correct interpreters can represent environments, closures, and lists however they
+like, but they must build the same tree, and therefore report the same count for everything except
+relations. A count that differs from the reference’s on such a program is evidence of a bug:
+evaluating both branches of an <code>if</code> and discarding one, failing to short-circuit <code>and</code>, or
+evaluating an argument twice can each return the right value and still cost the wrong number of
+steps.</p>
+<p>Relations break this portability. The fixpoint chapter computed the family’s ancestors by
+two strategies that agree on <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span>: naive evaluation found 31 rule instances, and
+semi-naive evaluation found 9. Which facts each generator is tried against depends on how the
+engine joins. The reference engine looks facts up by a bound column where it can, which narrows
+the attempts, and charges the lookup itself nothing. A relational count is therefore a property of
+the engine that measured it as well as of the program. Comparing two programs’ relational costs
+is meaningful when one engine measures both.</p>
+<h2 id="bridgers-cost-model"><a class="header" href="#bridgers-cost-model">Bridger’s cost model</a></h2>
+<p>Bridger charges one unit per rule instance, whatever the rule. An addition costs the same whether
+its operands are 2 and 3 or two numbers near <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">62</span></span></span></span></span></span></span></span></span></span></span></span>. That is the constant-charge choice of
+Cook and Reckhow’s machine, and it is honest here because Bridger’s integers are 64 bits and wrap:
+no addition does more work than any other. A language with integers of unbounded size would have
+to charge by their length to keep the count tied to the work.</p>
+<p>Together with the choices under <a href="#what-the-tree-leaves-out">What the tree leaves out</a>, charging the
+prelude for the elements it walks and counting the steps of pattern matching and of relational
+evaluation, that constant charge per rule makes up Bridger’s model.</p>
+<h3 id="building-it"><a class="header" href="#building-it">Building it</a></h3>
+<p>The reference interpreter’s step counter is a field of <code>Interpreter</code>, compiled in only when the
+crate is built with the <code>cost</code> feature, and read with <code>Interpreter::steps()</code>. The <code>bridger</code>
+binary built with that feature reports the count after a run:</p>
+<pre><code class="language-text">cargo run --features m8,cost -- --steps prog.brg
+</code></pre>
+<p>The provided driver gives the evaluator <code>tick()</code> and <code>tick_n(k)</code> to count with; both do nothing
+unless <code>cost</code> is on, so an interpreter that never calls them is unaffected. The prelude’s native
+functions already count their per-element steps. When <code>map</code>, <code>filter</code>, or <code>fold</code> calls the function
+it was handed, it builds a call of its own and evaluates it through your <code>Call</code> arm, then takes back
+the steps of the names in that built call, which no program wrote. A callback therefore costs one
+step for the application plus its body, provided the tick sits at the top of <code>eval_expr</code>, where
+every node, the built call’s names included, passes through it once. Adding the counter to your own
+interpreter means placing ticks where the model above puts its units:</p>
+<pre><code class="language-rust ignore">pub fn eval_expr(&amp;mut self, e: &amp;Expr, env: &amp;Env) -&gt; Result&lt;Value, Control&gt; {
+    self.tick(); // one node of the derivation
+    match e {
+        // ...
+    }
+}</code></pre>
+<p>The tick at the top of <code>eval_expr</code> counts every expression rule. The remaining units come from
+nodes that no single call covers, and each needs a tick of its own:</p>
+<ul>
+<li>each statement before a block’s final expression, that is, each <code>let</code> and each expression
+followed by <code>;</code>, since E-Let and E-Seq are nodes over the rest of the block (the final
+expression, or the <code>()</code> of a block that ends in <code>;</code>, is the block’s own node);</li>
+<li>each test of a <code>while</code> condition after the first, since each E-While-True has the next <code>while</code>
+as a premise;</li>
+<li>each element of a <code>for</code> list, and one more for the empty list that ends it, the E-For-Cons and
+E-For-Nil nodes;</li>
+<li>each pattern tried in <code>match</code>, failed arms included: one per pattern node, so <code>[x, ...r]</code> costs
+two, the list pattern and <code>x</code>, since <code>...r</code> binds the rest without a step of its own;</li>
+<li>the length of the left operand of a list <code>++</code>;</li>
+<li>in the relational engine, each unification attempt, each rule instance, and each round.</li>
+</ul>
+<p>A list literal is one node of its own, E-List, over its elements: <code>[1, 2]</code> costs three. For any
+program without relations, a correct interpreter with these ticks reports exactly the reference’s
+count. These programs check that. Each row is the body of a <code>main</code> written as
+<code>fn main() -&gt; T { … }</code>, with <code>T</code> the body’s type (omitted when it is <code>()</code>), and the count includes
+the 3 steps the run spends on <code>main</code> itself: the call, the name <code>main</code>, and its block:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>program (the body of <code>main</code>)</th><th style="text-align: right">steps</th></tr>
+</thead>
+<tbody>
+<tr><td><code>1 + 2</code></td><td style="text-align: right">6</td></tr>
+<tr><td><code>let x = 1; x;</code></td><td style="text-align: right">7</td></tr>
+<tr><td><code>for x in [1, 2] { x; }</code></td><td style="text-align: right">16</td></tr>
+<tr><td><code>match [1, 2] { [] =&gt; 0, [x, ...r] =&gt; x }</code></td><td style="text-align: right">11</td></tr>
+<tr><td><code>fold([1, 2], 0, |a, b| a + b)</code></td><td style="text-align: right">20</td></tr>
+<tr><td><code>contains([1, 2, 3], 2)</code></td><td style="text-align: right">12</td></tr>
+</tbody>
+</table>
+</div>
+<p>A relational program’s count from your own engine is its own measurement and may differ from the
+reference’s. Both are correct, as long as each engine computes the same <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span>.</p>
+<h2 id="the-design-space"><a class="header" href="#the-design-space">The design space</a></h2>
+<p>Bridger’s counter is one cost model among many. Each of its choices, from what counts as one step
+to which resource the count tracks, has been made differently in other languages and analyses, to
+answer other questions.</p>
+<h3 id="steps-or-seconds"><a class="header" href="#steps-or-seconds">Steps or seconds</a></h3>
+<p>Wall-clock time is the cost a program’s user experiences, and it is the measurement nothing else can
+replace when a program has to be fast on a particular machine. It folds together the algorithm, the
+interpreter’s constant factors, the hardware, and background noise on the machine, and it changes
+whenever any of these does. A step count isolates the algorithm from the rest. To do so it leaves
+out real costs, such as whether an environment lookup searches two frames or two hundred, because
+charging for the frames searched would tie the count to one interpreter’s representation of
+environments.</p>
+<h3 id="what-one-step-is"><a class="header" href="#what-one-step-is">What one step is</a></h3>
+<p>Charging every rule one unit treats <code>x + y</code> and <code>f(x)</code> alike, though a call does more bookkeeping.
+A model can instead weight rules: a call costing more than an addition, or an allocation more than
+a read. Weights move a count closer to a particular implementation’s timings, at the price of
+committing to that implementation. Cook and Reckhow’s logarithmic charge is the same move for
+numbers. The size of a value can matter as well: Bridger’s <code>==</code> is one step on two lists of any
+length, as is printing one. A stricter model would charge structural equality by the size of the
+values it compares.</p>
+<h3 id="small-steps"><a class="header" href="#small-steps">Small steps</a></h3>
+<p>A small-step semantics, in which a program reduces one step at a time, suggests another count: the
+number of reductions until a value remains. That count is close to the derivation size of the
+big-step rules but not identical, since a single small-step reduction deep inside an expression
+is justified by a stack of congruence rules, one for each enclosing expression. Whether to charge
+for those congruence rules is a design choice; counting only the reductions gives a number that
+tracks the work of an interpreter that goes straight to the next redex without searching.</p>
+<h3 id="space"><a class="header" href="#space">Space</a></h3>
+<p>Time is one resource. Memory is another, and a space cost would count the cells of the store, or
+the largest amount of data reachable at any point in the run. Bridger’s store never shrinks: the
+semantics allocates a fresh location for every <code>ref</code> and frees none. An interpreter may reclaim a
+cell no value can reach any more, invisibly to the program, so a space measure would count the
+cells still reachable.</p>
+<h3 id="parallel-cost"><a class="header" href="#parallel-cost">Parallel cost</a></h3>
+<p>Blelloch and Greiner’s semantics carries two numbers: the total of all the steps, and the length of
+the longest chain of steps in which each depends on the one before. The first is what a single
+processor pays. The second bounds how fast any number of processors could finish, since steps that
+depend on each other cannot run at the same time. Bridger evaluates strictly in order, so its
+derivations have one chain, and the two numbers coincide.</p>
+<h3 id="deriving-a-cost"><a class="header" href="#deriving-a-cost">Deriving a cost</a></h3>
+<p>Bridger measures the cost of one run on one input. Wegbreit’s system derived a formula in the size
+of the input from the program text. Static cost analyses in that tradition infer bounds that hold
+for every input, and resource-aware type systems carry such bounds in a function’s type, so a
+caller knows what a call can cost before it is made. Counting steps on sample inputs is the
+experimental version of the same question.</p>
+<h2 id="further-reading"><a class="header" href="#further-reading">Further reading</a></h2>
+<p><strong>Machine models of cost</strong>: Cook and Reckhow’s
+“<a href="https://doi.org/10.1016/S0022-0000(73)80029-7">Time Bounded Random Access Machines</a>” (1973)
+defines the random access machine and compares the constant and logarithmic charges per
+instruction. Knuth’s <em>The Art of Computer Programming</em>, volume 1, <em>Fundamental Algorithms</em>
+(Addison-Wesley, 1968; 3rd ed. 1997) introduces MIX and times each of its algorithms in MIX time
+units.</p>
+<p><strong>Costs from program text</strong>: Wegbreit’s
+“<a href="https://doi.org/10.1145/361002.361016">Mechanical Program Analysis</a>” (1975) describes a system
+that derives cost formulas for Lisp programs from their definitions.</p>
+<p><strong>Cost in the semantics</strong>: Blelloch and Greiner’s
+“<a href="https://doi.org/10.1145/232627.232650">A Provable Time and Space Efficient Implementation of
+NESL</a>” (1996) gives a parallel functional language an
+operational semantics whose rules carry costs, and proves an implementation meets them on a machine
+model.</p>
+<h2 id="concept-checks"><a class="header" href="#concept-checks">Concept checks</a></h2>
+<details>
+<summary>Why does <code>if 1 &lt; 2 { 3 } else { 4 / 0 }</code> cost 6 steps, when <code>4 / 0</code> alone has no derivation at all?</summary>
+<p>The count is the size of the expression’s derivation, and E-If-True’s premises are the condition
+and the then-branch only. The derivation has the E-If-True node, the comparison with its two
+literals, and the then-block with its literal: six nodes. The else-branch appears in no premise,
+so it is not evaluated and contributes nothing, and its division by zero never runs.</p>
+</details>
+<details>
+<summary>An interpreter evaluates both operands of <code>and</code> before looking at the left one, and returns <code>false</code> correctly for <code>false and f(x)</code>. What does its step count show?</summary>
+<p>E-And-False has one premise, the left operand. The extra evaluation adds the nodes of <code>f(x)</code>’s
+derivation to the count, so the interpreter reports more steps than the reference does on the same
+program. Its values are right, so a test that compares only output passes, but the count reveals
+that it evaluated an expression the semantics never evaluates. If <code>f</code> printed something, the
+output would show the bug too; the count shows it even when <code>f</code> is pure.</p>
+</details>
+<details>
+<summary>Two correct interpreters report different step counts for the same relational program, but the same counts for every program without relations. How can both be correct?</summary>
+<p>Without relations, evaluation is deterministic, so every correct interpreter builds the same
+derivation and the count is a property of the program. A relational query’s cost includes the
+unification attempts and rule instances of computing <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span>, which depend on the strategy:
+naive or semi-naive rounds, which generator is joined first, whether a bound column is looked up
+through an index. The engines agree on <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span>, which is all correctness requires, and
+disagree on the work it took to compute it.</p>
+</details>
+<details>
+<summary>If <code>contains</code> cost one step on any list, what would happen to the step counts of searches that record the nodes they have visited?</summary>
+<p>A search that kept its visited set in a list and tested membership with <code>contains</code> would pay just
+one step per test. Scanning every visited node would look as cheap in the count as probing a
+structure built for fast lookup, hiding that the scan’s work grows with every node visited. Charging
+<code>contains</code> for the elements it compares keeps the count rising with the work the call does, as it
+would if the program wrote the comparison loop itself.</p>
+</details>
+<details>
+<summary>Bridger charges one step for an addition. Why would that be a poor choice for a language whose integers have no size limit?</summary>
+<p>The constant charge assumes every addition does about the same amount of work, which holds when
+integers have a fixed size. With unbounded integers, adding two numbers takes time proportional to
+their length, so a program could do growing amounts of work at constant cost by making its numbers
+larger, for instance by repeated squaring. A logarithmic charge, in the number of digits, keeps the
+count tied to the work.</p>
+</details>
 
                     </main>
 

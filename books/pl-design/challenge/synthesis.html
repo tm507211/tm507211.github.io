@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -180,38 +180,307 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="synthesis-the-branches-recombined"><a class="header" href="#synthesis-the-branches-recombined">Synthesis: The Branches Recombined</a></h1>
-<!-- Under-construction banner partial. Add it to the top of an incomplete page
-     with mdBook's include directive pointing at this file
-     (../includes/under-construction.md from a chapter). Styled by
-     css/under-construction.css. Kept as one HTML block (no blank lines) so
-     pulldown-cmark passes it through verbatim. Do NOT write the include
-     directive literally in this comment: the links preprocessor rewrites it
-     even inside comments, and the file would include itself (cyclic include). -->
-<div class="under-construction" role="note" aria-label="This page is under construction and incomplete.">
-  
-<hr>
-  
-<p class="uc-label">
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-    Under Construction
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-  </p>
-
-  
-<hr>
-</div>
-
 <!-- AUTHORING NOTE (not rendered)
-     lecture: Challenge Results / wrap-up.
-     Status: placeholder — spine authored just-in-time.
+     Lecture: Challenge Results / wrap-up. Closes the book.
+     SEAM: paradigms.md wrote reachability four ways in pseudocode (Python, Haskell, Prolog,
+     Python-with-classes) and promised that the final part sets the branches against one another
+     on shared problems. THIS chapter writes the same four in Bridger, runs them, and counts.
+     Then the book's design decisions, gathered with their chapters, and the places where the
+     branches had to be fitted to each other.
+     Orientation chapter like paradigms.md: the six beats apply loosely. No build.
+     PROGRAMS: challenge/notes/reach/{imperative,functional,declarative,objects}.brg, printed
+       verbatim. Counts run 2026-11-29, reference, release --features m8,cost, inputs from
+       gen.py N 2N 1 (random edges, start 0); all four print the same count of nodes:
+         n=10:   1,838 / 2,414 / 315 / 1,619
+         n=100:  158,092 / 123,188 / 3,062 / 138,143
+         n=400:  2,121,765 / 2,543,288 / 11,801 / 1,854,460
+         n=1000: 13,351,448 / 19,465,368 / 29,515 / 11,662,473
+       (imperative / functional / declarative / objects).
+     ARRAYS (challenge-only extension): notes/reach/arrays.brg, an array of out-edge lists and a
+       visited array: 838 / 9,281 / 34,200 / 86,051 at n = 10 / 100 / 400 / 1000. The fence
+       shows only its adjacency-building loop.
+     COST ATTRIBUTION is by reading the programs against the cost model, not by an instrumented
+       breakdown: imperative and objects scan every edge per reached node; functional rescans
+       every edge per round with contains on the set; the engine joins new reach facts with
+       edge through an index on edge's bound first column.
+     WEAKER EVIDENCE: Van Roy & Haridi, Concepts, Techniques, and Models of Computer Programming
+       (MIT Press, 2004), from knowledge: the book's kernel-language approach, adding one concept
+       at a time. Not re-read.
+     Status: draft authored 2026-11-29, awaiting review.
 -->
-<!-- Stubbed content, hidden while this page is under construction.
-     Remove this opening line and the closing marker below to restore it.
-This chapter will cover:
+<p><a href="../foundations/paradigms.html">The paradigm branches</a> asked which nodes of a directed graph can be
+reached from a starting node, and answered four times: a loop over a worklist, a function grown to
+a fixed point, two logical rules, and nodes passing a message along their edges. Those programs were
+sketches in four different notations. All four can now be written in Bridger, run on the same input,
+and counted.</p>
+<p>Each program reads a graph as <code>n m</code> followed by <code>m</code> edges <code>a b</code>, and prints how many nodes are
+reachable from node 0. The imperative one keeps a visited list and a frontier in reference cells:</p>
+<pre><code class="language-text">fn main() {
+    let n = read_int();
+    let m = read_int();
+    let edges = map(range(0, m), |i| { let a = read_int(); (a, read_int()) });
+    let visited = ref([0]);
+    let frontier = ref([0]);
+    while len(deref frontier) &gt; 0 {
+        let node = match deref frontier { [] =&gt; 0, h :: t =&gt; { frontier := t; h } };
+        for e in edges {
+            if e.0 == node and not contains(deref visited, e.1) {
+                visited := e.1 :: deref visited;
+                frontier := e.1 :: deref frontier;
+            }
+        }
+    }
+    println(len(deref visited));
+}
+</code></pre>
+<p>The functional one grows the set of seen nodes one round at a time, until a call to <code>step</code> adds
+nothing:</p>
+<pre><code class="language-text">fn step(edges: [(Int, Int)], seen: [Int]) -&gt; [Int] =
+    fold(edges, seen, |acc, e|
+        if contains(seen, e.0) and not contains(acc, e.1) { e.1 :: acc }
+        else { acc });
 
-- Writing programs *across* paradigms in one language; the branches recombined.
-- A look back at the design decisions the whole book made.
--->
+fn grow(edges: [(Int, Int)], seen: [Int]) -&gt; [Int] {
+    let next = step(edges, seen);
+    if len(next) == len(seen) { seen } else { grow(edges, next) }
+}
+
+fn main() {
+    let n = read_int();
+    let m = read_int();
+    let edges = map(range(0, m), |i| { let a = read_int(); (a, read_int()) });
+    println(len(grow(edges, [0])));
+}
+</code></pre>
+<p>The declarative one states what reachability is:</p>
+<pre><code class="language-text">relation edge: (Int, Int);
+relation reach: (Int);
+rule reach(0);
+rule reach(y) :- reach(x) and edge(x, y);
+
+fn main() {
+    let n = read_int();
+    let m = read_int();
+    for i in range(0, m) { let a = read_int(); add edge(a, read_int()); }
+    println(len(solutions reach(?x)));
+}
+</code></pre>
+<p>The object-oriented one wraps the edge list in a <code>Graph</code> struct, whose <code>reach</code> method recurses
+from node to node:</p>
+<pre><code class="language-text">struct Graph { edges: [(Int, Int)] }
+
+impl Graph {
+    fn reach(self, node: Int, visited: ref&lt;[Int]&gt;) -&gt; () {
+        if contains(deref visited, node) { return (); }
+        visited := node :: deref visited;
+        for e in self.edges {
+            if e.0 == node { self.reach(e.1, visited); }
+        }
+    }
+}
+
+fn main() {
+    let n = read_int();
+    let m = read_int();
+    let edges = map(range(0, m), |i| { let a = read_int(); (a, read_int()) });
+    let g = Graph { edges: edges };
+    let visited = ref([]);
+    g.reach(0, visited);
+    println(len(deref visited));
+}
+</code></pre>
+<p>On random graphs with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> nodes and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mord mathnormal">n</span></span></span></span> edges, all four print the same number, at these costs:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th style="text-align: right"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></th><th style="text-align: right">imperative</th><th style="text-align: right">functional</th><th style="text-align: right">declarative</th><th style="text-align: right">objects</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align: right">10</td><td style="text-align: right">1,838</td><td style="text-align: right">2,414</td><td style="text-align: right">315</td><td style="text-align: right">1,619</td></tr>
+<tr><td style="text-align: right">100</td><td style="text-align: right">158,092</td><td style="text-align: right">123,188</td><td style="text-align: right">3,062</td><td style="text-align: right">138,143</td></tr>
+<tr><td style="text-align: right">400</td><td style="text-align: right">2,121,765</td><td style="text-align: right">2,543,288</td><td style="text-align: right">11,801</td><td style="text-align: right">1,854,460</td></tr>
+<tr><td style="text-align: right">1,000</td><td style="text-align: right">13,351,448</td><td style="text-align: right">19,465,368</td><td style="text-align: right">29,515</td><td style="text-align: right">11,662,473</td></tr>
+</tbody>
+</table>
+</div>
+<p>Three columns grow at least with the square of the graph’s size, and they stay within a factor of
+two of one another. The declarative column grows linearly, and at a thousand nodes it is several
+hundred times smaller than the others. The table raises these questions:</p>
+<ul>
+<li><strong>Where do the steps go?</strong> The three similar columns come from programs with different control
+structures. What do they have in common that the fourth does not?</li>
+<li><strong>What does each program leave to the language?</strong> Each framing makes some work implicit. Which
+work, and where does it happen instead?</li>
+<li><strong>What did it take to put all four in one language?</strong> The branches were built one at a time.
+Where did one feature constrain another?</li>
+</ul>
+<h2 id="where-the-steps-go"><a class="header" href="#where-the-steps-go">Where the steps go</a></h2>
+<p>The imperative program takes each reached node off the frontier and looks at every edge, to find
+the few that leave that node. With <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> reached nodes and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> edges, it tests <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">nm</span></span></span></span> edges, and each
+test is several steps: the projection, the comparison, and for a matching edge a <code>contains</code> over the
+visited list. The object-oriented program does the same: each recursive call of <code>reach</code> on the
+<code>Graph</code> loops over every edge to find the ones leaving its node. Recursion through a method instead
+of a worklist changes what drives the search, but not how many edges each node examines. The
+functional program examines every edge in every round of <code>grow</code>, and for each edge calls
+<code>contains</code> on <code>seen</code>, a scan of every node reached so far. A single round therefore costs on the
+order of <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> times the size of <code>seen</code>, and the program pays it once for every round it takes to
+reach the farthest node.</p>
+<p>The paradigms chapter’s sketch made each node an object holding its own neighbours, which would
+let a node’s <code>reach</code> skip the edges that are not its own. In Bridger such nodes need reference
+cells to refer to one another around a cycle, and wiring them from the input’s pairs of numbers
+means finding the node with a given number for every edge, which is a scan of a list of nodes.</p>
+<p>More generally, none of the three can stop scanning without a way to reach a node’s edges by its
+number. Grouping the edges into one list of neighbours per node still leaves the outer list to be
+scanned to find a node’s entry, trading one scan for another. A balanced search tree, declared as a
+data type, would bring each lookup down to a number of steps that grows with the logarithm of the
+number of nodes, at the price of writing the tree and its balancing by hand.</p>
+<p>The <a href="challenge.html#arrays">arrays</a> of the challenge supply the missing structure. An imperative
+program can keep each node’s out-edges in an array cell indexed by the node, and a visited flag per
+node in a second array:</p>
+<pre><code class="language-text">let out = array(n, []);
+for i in range(0, m) {
+    let a = read_int();
+    let b = read_int();
+    out[a] := b :: out[a];
+}
+</code></pre>
+<p>The search then reads <code>out[node]</code> for a node’s edges and <code>seen[next]</code> for a visited test, one step
+each. That version costs 86,051 steps at a thousand nodes: linear, like the declarative program,
+and about three times its count.</p>
+<p>The declarative program writes no search at all; the engine supplies it. Its rounds are
+semi-naive: each round joins only the <code>reach</code> facts that are new with <code>edge</code>, and since the join
+binds <code>edge</code>’s first column, the engine finds the matching edges through an index on that column
+instead of scanning. Each edge is tried a small, fixed number of times in the whole run, which makes
+the cost linear in the size of the graph. The index is the structure the other three programs lack.
+The rules do not mention it: the language builds it, because the rules say which column a lookup
+will use.</p>
+<p>The declarative program is also not purely declarative. It reads its input with a loop that adds
+facts, one effect after another, and counts the answer by taking the length of a list. The rules
+are the part of the program in which saying what is true is enough, and the rest of the program is
+ordinary Bridger.</p>
+<h2 id="the-decisions-that-shaped-bridger"><a class="header" href="#the-decisions-that-shaped-bridger">The decisions that shaped Bridger</a></h2>
+<p>All four programs, and the third’s mix of rules with a loop, rest on choices made one part at a
+time. Each part of this book added a feature to Bridger, and each addition was a decision among
+alternatives other languages took. Taken together, those choices were:</p>
+<ul>
+<li><strong>An interpreter.</strong> Bridger is implemented by a tree-walking interpreter over a provided parser,
+so the book’s subject is what programs mean and how they run.
+(<a href="../foundations/why-interpreter.html">Why build an interpreter?</a>)</li>
+<li><strong>Expressions everywhere.</strong> Blocks, conditionals, and loops are expressions with values, and
+evaluation is defined by big-step rules. (<a href="../eval/big-step.html">Program semantics</a>)</li>
+<li><strong>No exceptions.</strong> A program that cannot continue is stuck; a program that expects failure
+returns a <code>Result</code> and inspects it.
+(<a href="../eval/error-handling.html">Error handling</a>)</li>
+<li><strong>Lexical scope.</strong> A name refers to the binding visible where it is written, and closures
+capture their defining environment. (<a href="../binding/lexical-scope.html">Lexical scope</a>,
+<a href="../functions/closures.html">Closures</a>)</li>
+<li><strong>References as values.</strong> Mutation goes through cells created by <code>ref</code>; variables themselves
+never change. (<a href="../imperative/mutation.html">Mutation and references</a>)</li>
+<li><strong><code>return</code> in the core.</strong> Early exit is part of the evaluation judgment, so it propagates through
+blocks and loops by rule. (<a href="../imperative/control-flow.html">Expressions, statements, and blocks</a>)</li>
+<li><strong>Static types with local inference.</strong> A checker runs before evaluation, inferring the types of
+local bindings but generalizing only at declarations.
+(<a href="../types/type-checker.html">A type checker</a>, <a href="../types/polymorphism.html">Function types and
+polymorphism</a>)</li>
+<li><strong>A terminating logic sublanguage.</strong> Relations are Datalog: every query has a finite answer,
+computed as a least fixpoint, and filters in rule bodies must be pure. (<a href="../relations/datalog.html">Declarative
+programming</a>, <a href="../relations/rules.html">Rule bodies and safety</a>)</li>
+<li><strong>Algebraic data types with exhaustive matching.</strong> Sums and products are declared, taken apart
+by patterns, and checked for missing cases. (<a href="../adt/exhaustiveness.html">Exhaustiveness checking</a>)</li>
+<li><strong>Traits without inheritance.</strong> Structs carry data and methods; traits describe shared behaviour;
+nothing overrides anything. (<a href="../objects/traits-inheritance.html">Traits vs. inheritance</a>)</li>
+<li><strong>A cost model.</strong> A run’s cost is the size of its derivation, with matching, list-walking
+primitives, and relational work added. (<a href="cost-semantics.html">Cost semantics</a>)</li>
+</ul>
+<h2 id="where-the-branches-meet"><a class="header" href="#where-the-branches-meet">Where the branches meet</a></h2>
+<p>Adding a feature to a language with several others means deciding how it behaves with each of
+them. Several decisions in Bridger were forced by a part that came before them.</p>
+<p><strong>Relations and the store.</strong> A rule filter is ordinary Bridger, and ordinary Bridger can write to
+the store. Different fixpoint strategies evaluate filters a different number
+of times and in different orders, so an effect in a filter would make the program’s behaviour
+depend on the engine’s strategy. Requiring filters to be pure, and inferring
+purity from the program, is what lets the engine choose its strategy freely.
+(<a href="../relations/rules.html">Rule bodies and safety</a>)</p>
+<p><strong><code>return</code> and iteration.</strong> A <code>return</code> inside the lambda handed to <code>fold</code> returns from the lambda,
+and <code>fold</code> goes on to the next element (<a href="../appendix/prelude.html">Appendix C</a>). A <code>return</code> inside a
+<code>for</code> body returns from the function the loop is written in, because <code>for</code> is a core form whose
+rules carry the returning outcome outward (<a href="../imperative/conditionals-loops.html">Conditionals and
+loops</a>). Had <code>for</code> been defined as a call to a function that
+walks the list, it would behave like <code>fold</code>.</p>
+<p><strong><code>?</code> and traits.</strong> The <code>?</code> operator returns an <code>Err</code> early. Converting one error type into another
+on the way out needs a function chosen by the types involved, which the language could only express
+once it had traits. (<a href="../objects/traits-inheritance.html">Traits vs. inheritance</a>)</p>
+<p><strong>Types and relations.</strong> The type checker had to learn the types of relation columns, of holes in
+queries, and of the substitutions a <code>for</code> over a query binds, so that relational code is checked
+like the rest of the program. (<a href="../relations/integration.html">Querying relations from the host
+language</a>)</p>
+<p><strong>Costs and every feature.</strong> The cost model counts derivation nodes, so it covers every feature
+whose rules are written down. It had to add back the work that happens outside rules: matching,
+the prelude’s primitives, and the fixpoint.</p>
+<h2 id="the-design-space"><a class="header" href="#the-design-space">The design space</a></h2>
+<h3 id="many-paradigms-in-one-language"><a class="header" href="#many-paradigms-in-one-language">Many paradigms in one language</a></h3>
+<p>Bridger puts the branches in one language so that one program can cross them, and so that two
+solutions to a problem share one syntax, one evaluator, and one notion of a value. The cost is the
+interactions above: each new feature had to be reconciled with every feature before it. Languages
+built around one paradigm avoid much of that work, and gain a consistent idea of what a program is.
+Multi-paradigm languages such as Scala, OCaml, and Rust accept the interactions and settle them one
+by one.</p>
+<h3 id="embedding-a-logic-language"><a class="header" href="#embedding-a-logic-language">Embedding a logic language</a></h3>
+<p>Bridger’s relations are part of the language, checked by its type checker and evaluated by its
+interpreter. Another way to combine logic programming with general-purpose code is a library: a
+query language embedded as strings or as data structures, evaluated by a separate engine, as
+database query languages are used from most host languages. A library keeps the host language
+small and lets the engine change independently. Building the sublanguage into the language lets
+the checker see across the boundary, which is how Bridger can require purity of a filter and type
+the values a query returns.</p>
+<h3 id="paradigms-as-concepts"><a class="header" href="#paradigms-as-concepts">Paradigms as concepts</a></h3>
+<p>Peter Van Roy and Seif Haridi’s <em>Concepts, Techniques, and Models of Computer Programming</em> builds
+paradigms by adding one concept at a time to a small kernel language: state, concurrency, search.
+This book did something similar with Bridger, adding a store, closures, relations, data types, and
+traits in turn. Seen that way, a paradigm is the set of concepts a language makes cheap, the
+definition <a href="../foundations/paradigms.html">The paradigm branches</a> began with.</p>
+<h2 id="further-reading"><a class="header" href="#further-reading">Further reading</a></h2>
+<p><strong>Paradigms as building blocks</strong>: Peter Van Roy and Seif Haridi’s <em>Concepts, Techniques, and Models
+of Computer Programming</em> (MIT Press, 2004) develops programming paradigms by extending a kernel
+language one concept at a time, with each extension’s programs written in the same language. Van
+Roy’s shorter “<a href="https://webperso.info.ucl.ac.be/~pvr/VanRoyChapter.pdf">Programming Paradigms for
+Dummies</a>” (2009) surveys the same taxonomy
+in a chapter.</p>
+<h2 id="concept-checks"><a class="header" href="#concept-checks">Concept checks</a></h2>
+<details>
+<summary>The imperative and object-oriented reachability programs have different control structures but nearly the same cost. What do they share?</summary>
+<p>Both examine every edge of the graph once for each node they reach: the imperative program in its
+loop over the frontier, the object-oriented one in each recursive call of <code>Graph</code>’s <code>reach</code> method.
+With <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> reached nodes and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> edges, that is <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">nm</span></span></span></span> edge tests, and the tests dominate the count.
+Whether a worklist or recursion decides which node is next does not change how many edges each node
+looks at.</p>
+</details>
+<details>
+<summary>Where does the declarative program's search happen, and why is it cheaper?</summary>
+<p>In the engine, which evaluates the rules semi-naively. Each round joins only the newly derived
+<code>reach</code> facts with <code>edge</code>, and because the join binds <code>edge</code>’s first column, the engine finds the
+matching edges through an index on that column without scanning the others. Each edge is tried a
+small, fixed number of times over the whole run. The other programs would need a structure for
+finding a node’s edges to do the same. Built as a list of lists, it would still be scanned to find a
+node’s entry; built as an array indexed by node, it gives the imperative program a linear cost
+too.</p>
+</details>
+<details>
+<summary>Why does a rule filter have to be pure, when a function called from ordinary code does not?</summary>
+<p>Ordinary code runs in an order the semantics fixes, so its effects happen in a determined order.
+The fixpoint engine evaluates a filter once for each substitution its strategy produces, and
+different correct strategies produce different numbers of them, in different orders. An effect in
+a filter would make the program’s behaviour depend on which strategy the engine uses. A pure filter
+gives the same answer however often and in whatever order it runs.</p>
+</details>
+<details>
+<summary>A language adds relations as a library instead of as part of the language. What can its checker no longer do?</summary>
+<p>The checker sees the library’s queries only as calls with string or data-structure arguments. It
+cannot check that a query names a relation with the right number of columns, give the values a
+query returns their column types, or require that the functions used as filters are pure, since
+the rules and their bodies are values the program builds at run time. Errors that Bridger’s checker
+reports before a program runs would surface when the query is evaluated.</p>
+</details>
 
                     </main>
 

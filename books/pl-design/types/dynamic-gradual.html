@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -329,7 +329,7 @@ time, always leaving the overall product intact and running.” Their Typed Sche
 Racket, made that migration possible a module at a time.</p>
 <h2 id="a-type-for-the-unknown"><a class="header" href="#a-type-for-the-unknown">A type for the unknown</a></h2>
 <p>Siek and Taha write the unknown type <code>?</code>. Bridger already uses <code>?</code> as the error-propagation operator
-of <a href="../adt/pattern-matching.html">Part VIII</a><!-- xref:../adt/pattern-matching.md -->, so the programs
+of <a href="../adt/pattern-matching.html">Part VIII</a>, so the programs
 below write the type <code>?</code> as <code>Dyn</code>; the typing rules and the prose keep Siek and Taha’s <code>?</code>. Bridger
 has no <code>Dyn</code> type. The programs in this section and the next are written in a <strong>hypothetical gradual
 Bridger</strong>, and their behaviour is worked out from the rules; none of them will run in the version of
@@ -468,7 +468,7 @@ declaration checked before <code>main</code> starts. It never mixes the two in o
 keeps its tag checks throughout, which is what lets the same evaluator run the untyped milestones
 and backs up the checker in the typed ones.</p>
 <p>For values of several types in one list, Bridger’s answer arrives in <a href="../adt/adts.html">Part
-VIII</a><!-- xref:../adt/adts.md -->. A <strong>sum type</strong> names the possibilities, and
+VIII</a>. A <strong>sum type</strong> names the possibilities, and
 <code>match</code> takes a value apart according to which one it is:</p>
 <pre><code class="language-text">type Setting = Num(Int) | Text(String) | Flag(Bool);
 

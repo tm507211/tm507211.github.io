@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -308,7 +308,7 @@ deref counter                  // 1
 cell (<code>deref counter</code> is <code>0</code>), adds one, and writes <code>1</code> back into the same cell; the location
 <code>counter</code> holds has not changed, its contents have. The trailing <code>deref counter</code> reads the cell
 again and finds <code>1</code>. This is the shape a <code>while</code> loop
-<a href="conditionals-loops.html">repeats</a><!-- xref:conditionals-loops.md --> to accumulate a result across
+<a href="conditionals-loops.html">repeats</a> to accumulate a result across
 its iterations, which is why the cell arrives before the loop that needs it.</p>
 <p>A location is a value like any other, so it can be read from a cell, passed to a function, or
 returned — and two names can end up holding the <em>same</em> location:</p>
@@ -323,7 +323,7 @@ This is <strong>aliasing</strong>: two names for one mutable cell, so that a wri
 observed through the other. It follows directly from a name holding the location rather than the
 contents, and it is what makes shared mutable state — and structures that point at each other —
 expressible. It is also what makes a program with mutation harder to reason about than one without,
-since a write here can be a change seen there; <a href="../functions/functional-programming.html">Part V</a><!-- xref:../functions/functional-programming.md -->
+since a write here can be a change seen there; <a href="../functions/functional-programming.html">Part V</a>
 returns to the style that keeps mutation scarce for that reason.</p>
 <h3 id="building-it"><a class="header" href="#building-it">Building it</a></h3>
 <p>The store is a piece of interpreter state beside the environment. The provided runtime supplies it
@@ -346,14 +346,14 @@ the interpreter and mutates it in place, so <code>alloc</code> and <code>write</
 <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7519em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.03588em;">σ</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.7519em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">′</span></span></span></span></span></span></span></span></span></span></span></span> — the threading made physical. A cell, once allocated, is never reclaimed: the store only
 grows, matching E-Ref, which always takes a fresh location and never reuses one. When the store is
 read back as a space cost, that choice returns as a subject in
-<a href="../challenge/cost-semantics.html">Part X</a><!-- xref:../challenge/cost-semantics.md -->.</p>
+<a href="../challenge/cost-semantics.html">Part X</a>.</p>
 <p>The surface form <code>ref x = e</code> is not a new binding. It reads as <code>let x = ref e</code>: allocate a cell for
 <code>e</code> and bind <code>x</code> to its location. It earns its own keyword because binding a name to a fresh cell is
 the common case and <code>ref x = 0</code> says it more plainly than <code>let x = ref 0</code>, but the parser expands it
 to the <code>let</code> and the evaluator sees only the two forms it already has.</p>
 <p>The type a reference carries, written <code>ref&lt;τ&gt;</code> for a cell holding values of type <code>τ</code>, and the rules
 that keep <code>deref</code> and <code>:=</code> from being applied to a non-location before the program runs, are the
-subject of the type checker in <a href="../types/type-checker.html">Part VI</a><!-- xref:../types/type-checker.md -->.
+subject of the type checker in <a href="../types/type-checker.html">Part VI</a>.
 The evaluator here admits any location where one is required and reaches its stuck case at runtime
 when handed something else.</p>
 <h2 id="the-design-space"><a class="header" href="#the-design-space">The design space</a></h2>

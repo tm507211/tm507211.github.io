@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -180,54 +180,386 @@
                     <main>
                         <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.4/dist/katex.min.css">
 <h1 id="the-paradigm-challenge"><a class="header" href="#the-paradigm-challenge">The Paradigm Challenge</a></h1>
-<!-- Under-construction banner partial. Add it to the top of an incomplete page
-     with mdBook's include directive pointing at this file
-     (../includes/under-construction.md from a chapter). Styled by
-     css/under-construction.css. Kept as one HTML block (no blank lines) so
-     pulldown-cmark passes it through verbatim. Do NOT write the include
-     directive literally in this comment: the links preprocessor rewrites it
-     even inside comments, and the file would include itself (cyclic include). -->
-<div class="under-construction" role="note" aria-label="This page is under construction and incomplete.">
-  
-<hr>
-  
-<p class="uc-label">
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-    Under Construction
-    <svg class="uc-icon" viewbox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z" /></svg>
-  </p>
-
-  
-<hr>
-</div>
-
 <!-- AUTHORING NOTE (not rendered)
-     lectures: Challenge Kickoff → Work Sessions.
-     Course-side machinery (leaderboards, submission, finalize dates) stays in
-     the syllabus; this chapter is the problem set plus the cost metric, which
-     any reader can run against their own interpreter.
-     Status: placeholder — spine authored just-in-time.
+     Lecture: Challenge Kickoff (with cost-semantics.md), then the work sessions.
+     GOAL (user 2026-11-29): the RATIONALE is the point. The reader argues why their solution
+       beats solutions in other paradigms: ergonomics, efficiency and how hard it was to get,
+       readability, confidence, how it would change. Subjective is fine if supported; a mixed
+       verdict is fine if it says what it depends on. The step count is one kind of evidence,
+       not the scoreboard. Smart solutions exist in several paradigms (challenge/README.md,
+       "Contenders with arrays": prereqs and planner are close races between query-seeded rules
+       and arrays), so the chapter never implies a single right framing.
+     SPEC ONLY: the problems, their formats and bounds, worked examples, how a solution is
+     measured, and what a rationale covers. Course machinery (submission, finalize date,
+     leaderboards, grading) stays in the syllabus. NO solutions, and no hint of which framing
+     fits which problem: that is what the reader is meant to find.
+     REFERENCE SOLUTIONS AND MEASUREMENTS: challenge/README.md (instructor-side, not shipped).
+       Measured with release --features m8,cost,arrays; see the README for every contender.
+     NAMES (user 2026-11-29): Prerequisites and Planner name courses, one name per line (no
+       word reader in the prelude; the user chose line-per-name over adding one). With names,
+       an array solution must map name -> index by scanning (no string map), so at 400 50 1:
+       prereqs seeded rules 106,653, full-closure rules 598,602, arrays + name scan 3,985,274,
+       list DFS 10,340,219; planner seeded 136,372, full closure 635,152, arrays 3,851,455,
+       list DFS 10,034,292. The sentence "Bridger has no map from strings" states the fact,
+       not a verdict; a string search tree via String's cmp is the imperative way out.
+     SIMPLIFY INPUT (user 2026-11-29): one prefix token per line (`add`, `mul`, `x`, integers),
+       read with read_int_opt then read_line; no interpreter change. A typed `read<T>()` that
+       parses constructor syntax (input = output notation) is the option for next term; see
+       CSCI305-starter-repo.md. Re-measured 3000 2: bottom-up 223,504 vs rewrite 30,259,388.
+     EXAMPLES: each problem's example.in, outputs from the reference solutions (all solutions
+       of a problem agree): prereqs 4 2 0; simplify Add(X, Lit(5)); scheduler 1 3 0 2; ledger
+       20 5 45 1; planner 14 7 0.
+     BOUNDS match the generators' largest sizes. Simplify's rules are local and confluent:
+       every order of rewriting reached the same output on every generated input (checked
+       across sizes 15-3000, both strategies), not proved.
+     ARRAYS (user 2026-11-29): a challenge-only extension, the reference's `arrays` Cargo feature
+       (interpreter/tests/arrays.rs). Documented HERE, not in Appendices B-D; students run the
+       reference binary for the challenge and do not implement arrays this term. Next term they
+       become a milestone feature, and Appendices B-D take them over from this section.
+       Semantics: a block of consecutive store cells; identity ==; out of bounds stuck at the
+       index (a write checks after evaluating its value); prints [|…|]; impure for filters and
+       guards; a[i] and a[i] := e one node each, array/from_list/to_list one step per cell.
+     LEDGER: without arrays, ref cells and a functional rebuild came within 1.2x (both walk to
+       an account); with arrays, gen.py 500 3000 1: array 103,678 vs rebuild 31,074,337.
+     Status: draft authored 2026-11-29, awaiting review.
 -->
-<!-- Stubbed content, hidden while this page is under construction.
-     Remove this opening line and the closing marker below to restore it.
-The book closes with a set of problems chosen so that **the paradigm you pick changes the answer**
-— not marginally, but by orders of magnitude in the cost model of the previous chapter.
-
-This chapter will cover:
-
-- A problem set spanning the paradigm-fit spectrum: **declarative-favoring** (graph reachability,
-  relational queries, pathfinding), **functional-favoring** (tree transforms, map/filter/fold
-  pipelines), **imperative-favoring** (in-place simulation, stateful loops), and **mixed** problems
-  that reward combining all three — build a graph imperatively, query it relationally, aggregate
-  the results functionally.
-- Scoring your own solutions with the **step count** from the cost-semantics chapter (spec §16),
-  so you can compare two designs for the same problem and see the gap for yourself.
-- Writing up *why* a design fits its problem — the reasoning is what matters, with the number as
-  evidence for it.
-
-The goal is to make **paradigm fit** something you have *felt* rather than been told. A problem
-that is a slog in one paradigm and four lines in another teaches something no chapter can.
--->
+<p>Here is a small course catalogue, written as input to a program:</p>
+<pre><code class="language-text">5
+intro
+data_structures
+algorithms
+pl
+compilers
+5
+data_structures
+intro
+algorithms
+data_structures
+pl
+data_structures
+pl
+algorithms
+compilers
+pl
+3
+compilers
+algorithms
+intro
+</code></pre>
+<p>The first line says there are five courses, and the next five lines name them. Then come five
+requirements, each on two lines: the course, then a course it requires. Data structures requires
+intro, algorithms requires data structures, pl requires both data structures and algorithms, and
+compilers requires pl. The last lines ask about three courses. Compilers requires pl, which
+requires algorithms and data structures, which between them require intro, so four courses come
+before compilers. Two come before algorithms, and none before intro. A program that solves the
+first problem below reads this input and prints:</p>
+<pre><code class="language-text">4
+2
+0
+</code></pre>
+<p>Bridger has mutable state and loops, functions and closures, relations, algebraic data types with
+pattern matching, structs with traits, and for these problems also <a href="#arrays">arrays</a>. Each problem
+in this chapter can be solved in several of these styles, and solved well in more than one. A
+solution comes with a rationale that argues for the choice it made, and the questions it answers
+are:</p>
+<ul>
+<li><strong>What could a solution look like?</strong> Sketch how the problem maps onto the rules of Part VII, a
+loop over mutable state, recursive functions over a data type, or some combination. Which
+framings fit the problem at all, and what would each have to spell out?</li>
+<li><strong>Why this one?</strong> Argue why the chosen framing is preferable to the alternatives: it was quicker
+to write, it reads more like the problem statement, it was easier to make efficient, or it is
+easier to trust. A reason can be a judgment, as long as the rationale shows what the judgment
+rests on.</li>
+<li><strong>What did the choice give up?</strong> Every framing makes some things easy and others awkward. Which
+of the alternatives’ strengths does the chosen solution do without?</li>
+</ul>
+<p>The step count of <a href="cost-semantics.html">Cost semantics</a> measures every solution on the same terms,
+which makes cost one argument a rationale can settle with evidence. It is one argument among
+several.</p>
+<h2 id="measuring-a-solution"><a class="header" href="#measuring-a-solution">Measuring a solution</a></h2>
+<p>A solution is a Bridger program with a <code>main</code> that reads its input with the <code>read_*</code> functions of
+<a href="../appendix/prelude.html">Appendix C</a> and prints its output. It is measured in two parts:</p>
+<ul>
+<li><strong>Correctness.</strong> Its output must match the expected output exactly, line for line. A program
+whose output is wrong has no step count worth comparing.</li>
+<li><strong>Cost.</strong> Its step count, under the cost model of the previous chapter, on inputs of several
+sizes up to the problem’s bounds. The example given with each problem is the smallest.</li>
+</ul>
+<p>Every input is well formed: it follows the stated format, and the numbers are within the stated
+bounds. A solution does not need to check its input.</p>
+<p>The step count of a program without relations is the same on every correct interpreter, so your own
+interpreter, with the counter of the previous chapter added, measures it exactly. A program that
+uses arrays needs an interpreter that has them, such as the reference interpreter built with its
+<code>arrays</code> feature. A relational program’s count depends on the engine that runs it, so compare
+relational solutions on one engine. To measure how a count grows, generate larger test inputs in the
+same format; a short Bridger program can print a test case in a few lines.</p>
+<h2 id="arrays"><a class="header" href="#arrays">Arrays</a></h2>
+<p>The problems may use one construct the language has not had before: the <strong>array</strong>, a fixed number
+of mutable cells reached by position. An array of <code>T</code>s has type <code>Array&lt;T&gt;</code>:</p>
+<pre><code class="language-text">let a = array(5, 0);          // five cells, each holding 0
+a[2] := a[2] + 1;             // read cell 2, write it back
+let xs = to_list(a);          // [0, 0, 1, 0, 0]
+let b = from_list([3, 1, 4]); // a fresh array of three cells
+println(len(b));              // 3
+</code></pre>
+<p><code>array(n, x)</code> creates <code>n</code> cells, each holding <code>x</code>, and an <code>n</code> below zero gives the empty array, as
+<code>range</code> gives the empty list when its bounds are reversed. <code>from_list(xs)</code> creates one cell per
+element of <code>xs</code>. <code>a[i]</code> reads cell <code>i</code>, counting from 0, and <code>a[i] := e</code> writes it. Any expression
+that evaluates to an array can be indexed, so <code>grid[r][c] := x</code> writes column <code>c</code> of the row array
+<code>grid[r]</code>. Both <code>len(a)</code> and <code>a.length()</code> give the number of cells, and <code>to_list(a)</code> copies the
+cells’ current contents into a list. An index outside <code>0</code> to <code>len(a) - 1</code> is stuck. A write
+evaluates the array, then the index, then the new value, and only then checks the index.</p>
+<p>An array is a location in the store, as a reference is. <code>let b = a</code> makes <code>b</code> name the same cells,
+so a write through either is seen through both, and <code>==</code> on arrays is identity: it holds only
+between an array and itself. <code>array(n, x)</code> puts the same <code>x</code> in every cell, so <code>array(3, array(3, 0))</code> is three cells that all hold one shared inner array; a grid needs a fresh inner array per row,
+created in a loop. An array prints its current elements between <code>[|</code> and <code>|]</code>. Reading an array
+reads the store, so a rule filter or a <code>match</code> guard cannot index one.</p>
+<p>For the cost model, <code>a[i]</code> and <code>a[i] := e</code> are one step each, plus the steps of their operands.
+<code>len(a)</code> and <code>a.length()</code> cost what any call costs, with nothing charged per cell, since an array’s
+length is part of the value. <code>array</code>, <code>from_list</code>, and <code>to_list</code> charge one step per cell they
+create or copy. The type rules:</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.363em;vertical-align:-0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord text"><span class="mord texttt">Array</span></span><span class="mopen">⟨</span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mclose">⟩</span><span class="mspace" style="margin-right:1em;"></span><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord text"><span class="mord texttt">Int</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord textsf">T-Index</span></span><span class="mclose">)</span><span class="mspace" style="margin-right:2em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.427em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">[</span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">]</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mclose">)</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord text"><span class="mord texttt">Array</span></span><span class="mopen">⟨</span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span><span class="mclose">⟩</span><span class="mspace" style="margin-right:1em;"></span><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord text"><span class="mord texttt">Int</span></span><span class="mspace" style="margin-right:1em;"></span><span class="mord">Γ</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">⊢</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord"><span class="mord mathnormal">e</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">3</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">:</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord mathnormal" style="margin-right:0.1132em;">τ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.936em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mopen">(</span><span class="mord text"><span class="mord textsf">T-Assign-Index</span></span><span class="mclose">)</span></span></span></span></span></p>
+<h2 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h2>
+<p>A catalogue records which courses directly require which others. A course must be taken after
+every course it requires, and after every course those require, and so on. For each queried
+course, count the distinct courses that must be taken before it.</p>
+<p><strong>Input.</strong> Every name is on a line of its own, read with <code>read_line</code>, and every number on a line
+of its own, read with <code>read_int</code>. A line <code>n</code>, the number of courses, then <code>n</code> lines, each a
+course’s name. Names are distinct and made of lowercase letters, digits, and underscores. Then a
+line <code>m</code>, the number of requirements, and <code>2m</code> lines: each requirement is a course’s name followed
+by the name of a course it directly requires, always two different courses. No requirement appears
+twice, and the requirements contain no cycle: no course must be taken before itself. Then a line
+<code>q</code>, the number of queries, and <code>q</code> lines, each a course’s name.</p>
+<p><strong>Output.</strong> For each queried course, in order, one line: the number of distinct courses that must
+be taken before it.</p>
+<p><strong>Bounds.</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">400</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mord mathnormal">n</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">50</span></span></span></span>.</p>
+<p><strong>Example.</strong> The catalogue at the start of this chapter. Its output is the three lines shown there:
+<code>4</code>, <code>2</code>, and <code>0</code>.</p>
+<p>Bridger has no map from strings to anything else. A program that numbers the courses, to index an
+array by course, has to find each name’s number itself.</p>
+<h2 id="simplify"><a class="header" href="#simplify">Simplify</a></h2>
+<p>An arithmetic expression over integers and one variable <code>x</code> is given as a tree. Simplify it by the
+rules below until no rule applies anywhere in it, and print the result.</p>
+<p>The expected output is the simplified expression as <code>println</code> prints a value of this type. A
+solution that uses the type declares it exactly as written, so that the constructor names match; a
+solution that represents expressions some other way prints the same text:</p>
+<pre><code class="language-text">type Expr = Lit(Int) | X | Add(Expr, Expr) | Mul(Expr, Expr);
+</code></pre>
+<p>The rules, for any expressions <code>e</code> and integers <code>m</code> and <code>n</code>:</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>expression</th><th>simplifies to</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Add(Lit(m), Lit(n))</code></td><td><code>Lit(m + n)</code></td></tr>
+<tr><td><code>Mul(Lit(m), Lit(n))</code></td><td><code>Lit(m * n)</code></td></tr>
+<tr><td><code>Add(Lit(0), e)</code>, <code>Add(e, Lit(0))</code></td><td><code>e</code></td></tr>
+<tr><td><code>Mul(Lit(0), e)</code>, <code>Mul(e, Lit(0))</code></td><td><code>Lit(0)</code></td></tr>
+<tr><td><code>Mul(Lit(1), e)</code>, <code>Mul(e, Lit(1))</code></td><td><code>e</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>A rule applies to any subexpression, the whole expression included. The rules do not reorder or
+regroup terms, so <code>Add(Add(X, Lit(1)), Lit(2))</code> is already simplified: neither <code>Add</code> has two
+literals. The order in which rules are applied does not change the result.</p>
+<p><strong>Input.</strong> The expression in prefix order, one token per line: <code>add</code> followed by its two operands
+is <code>Add(a, b)</code>, <code>mul</code> followed by its two operands is <code>Mul(a, b)</code>, <code>x</code> is <code>X</code>, and an integer <code>n</code>
+is <code>Lit(n)</code>. The operands are expressions in the same form, so the lines after an <code>add</code> hold its
+left operand in full and then its right. <code>read_int_opt()</code> returns <code>None</code> on a line holding a word,
+and leaves the word unread for <code>read_line()</code>, so a program can tell the two kinds of token apart.</p>
+<p><strong>Output.</strong> One line: the simplified expression, printed with <code>println</code>.</p>
+<p><strong>Bounds.</strong> Between 1 and 3,000 nodes. Every literal in the input is between 0 and 5.</p>
+<p><strong>Example.</strong> The input</p>
+<pre><code class="language-text">add
+mul
+x
+1
+add
+2
+3
+</code></pre>
+<p>is this tree, <code>Add(Mul(X, Lit(1)), Add(Lit(2), Lit(3)))</code>, that is, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4445em;"></span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">3</span><span class="mclose">)</span></span></span></span>:</p>
+<pre><code class="language-text">Add
+├── Mul
+│   ├── X
+│   └── Lit(1)
+└── Add
+    ├── Lit(2)
+    └── Lit(3)
+</code></pre>
+<p>Its output is</p>
+<pre><code class="language-text">Add(X, Lit(5))
+</code></pre>
+<h2 id="scheduler"><a class="header" href="#scheduler">Scheduler</a></h2>
+<p>A processor shares its time among jobs in turns. Each job needs some amount of work. Initially the
+jobs wait in a queue ordered <code>0</code> to <code>n - 1</code>. On each turn, the job at the front of the queue leaves
+it and runs for a fixed quantum: its remaining work goes down by the quantum. If the job still has
+work left, it rejoins the queue at the back; otherwise it is finished. Print the jobs in the order
+they finish.</p>
+<p><strong>Input.</strong> A line <code>q n</code>: the quantum and the number of jobs, numbered <code>0</code> to <code>n - 1</code>. Then a line of
+<code>n</code> positive integers, the work each job needs.</p>
+<p><strong>Output.</strong> One line per job, in the order the jobs finish: the job’s number.</p>
+<p><strong>Bounds.</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3000</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span>, and each job needs between 1 and 20 units of
+work.</p>
+<p><strong>Example.</strong> The input</p>
+<pre><code class="language-text">3 4
+5 2 7 3
+</code></pre>
+<p>runs job 0 (2 left, back of the queue), finishes job 1, runs job 2 (4 left), finishes job 3,
+finishes job 0, runs job 2 again (1 left), and finishes it. Its output is</p>
+<pre><code class="language-text">1
+3
+0
+2
+</code></pre>
+<h2 id="ledger"><a class="header" href="#ledger">Ledger</a></h2>
+<p>A bank holds a set of accounts, each with a balance. Transfers arrive in order. A transfer of an
+amount from one account to another succeeds when the source account’s balance is at least the
+amount, and moves the amount between them; otherwise it is rejected, and no balance changes. Apply
+every transfer, then print the final balances and the position of the first rejected transfer.</p>
+<p><strong>Input.</strong> A line <code>n</code>, the number of accounts, numbered <code>0</code> to <code>n - 1</code>. Then a line of <code>n</code> opening
+balances, each between 0 and 100. Then a line <code>t</code>, the number of transfers, and <code>t</code> lines
+<code>from to amount</code>, with <code>from ≠ to</code> and an amount between 1 and 60.</p>
+<p><strong>Output.</strong> <code>n</code> lines, the final balance of each account in order of its number, then one line: the
+position of the first rejected transfer, counting from 0, or <code>-1</code> if none was rejected.</p>
+<p><strong>Bounds.</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">500</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3000</span></span></span></span>.</p>
+<p><strong>Example.</strong> The input</p>
+<pre><code class="language-text">3
+50 20 0
+4
+0 1 30
+1 2 60
+2 0 10
+1 2 45
+</code></pre>
+<p>moves 30 from account 0 to account 1, leaving 20, 50, and 0. Transfer 1 asks account 1 for 60 and is
+rejected; transfer 2 asks account 2 for 10 and is also rejected, since account 2 holds 0. Transfer 3
+moves 45 from account 1 to account 2. Its output is</p>
+<pre><code class="language-text">20
+5
+45
+1
+</code></pre>
+<h2 id="planner"><a class="header" href="#planner">Planner</a></h2>
+<p>A catalogue gives each course a number of credit hours. For each queried course, total the credit
+hours of the distinct courses that must be taken before it, as in <a href="#prerequisites">Prerequisites</a>.</p>
+<p><strong>Input.</strong> As in Prerequisites, with one line added: after the <code>n</code> course names, a line of <code>n</code>
+integers, the credit hours of the courses in the order they were named. Then the requirements and
+the queries, exactly as in Prerequisites.</p>
+<p><strong>Output.</strong> For each queried course, in order, one line: the total credit hours of the courses that
+must be taken before it.</p>
+<p><strong>Bounds.</strong> <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">400</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">0</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mord mathnormal">n</span></span></span></span>, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.03588em;">q</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">50</span></span></span></span>, and every course carries 1
+to 5 credit hours.</p>
+<p><strong>Example.</strong> The catalogue of Prerequisites with credit hours added:</p>
+<pre><code class="language-text">5
+intro
+data_structures
+algorithms
+pl
+compilers
+3 4 3 4 2
+5
+data_structures
+intro
+algorithms
+data_structures
+pl
+data_structures
+pl
+algorithms
+compilers
+pl
+3
+compilers
+algorithms
+intro
+</code></pre>
+<p>Compilers comes after intro, data structures, algorithms, and pl, worth <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">14</span></span></span></span>
+hours; algorithms after intro and data structures, worth 7; intro after none. Its output is</p>
+<pre><code class="language-text">14
+7
+0
+</code></pre>
+<h2 id="the-rationale"><a class="header" href="#the-rationale">The rationale</a></h2>
+<p>A rationale makes the case for a solution by comparing it with the alternatives. It covers:</p>
+<ul>
+<li><strong>The solution.</strong> Which parts of Bridger it uses and what each part does: what the program
+states, what it computes step by step, and what it leaves to the language.</li>
+<li><strong>The alternatives.</strong> At least one solution in a different framing, written out or sketched
+closely enough to compare. A framing that was tried and abandoned counts, and so does the reason
+it was abandoned.</li>
+<li><strong>The comparison.</strong> Why the chosen solution is preferable, along whichever of these lines the
+problem makes interesting:
+<ul>
+<li><em>Ergonomics</em>: how directly the program says what the problem says, and how much bookkeeping
+it carries that the problem never mentions, such as a visited set, a counter, or a tuple of
+state threaded through a fold.</li>
+<li><em>Efficiency</em>, and how hard it was to get: the step count on inputs of at least three sizes and
+how it grows, and whether the efficient version is the obvious one in its framing or needed a
+technique the obvious one lacks.</li>
+<li><em>Readability</em>: whether someone else could check the program against the problem statement, and
+how long that would take.</li>
+<li><em>Confidence</em>: what could go wrong in each framing and what guards against it. Rules always
+terminate; the checker reports a <code>match</code> with a missing case; a write through an aliased array
+changes every name for it.</li>
+<li><em>Change</em>: how each solution would fare if the problem changed. Planner is Prerequisites with
+one more requirement, which makes it a test of this.</li>
+</ul>
+</li>
+</ul>
+<p>The judgments can be subjective. “The rules read like the problem statement” is a fair claim, and it
+convinces when the rationale points at the lines that do. A count convinces when it is measured on
+inputs large enough to show how it grows. An extra step is an evaluation that took place, so the
+reasoning that explained the two reversals of the previous chapter can say where a costlier
+solution’s steps go. A mixed verdict is a conclusion too. A relational solution might be half as
+long as an array loop that costs far fewer steps, and which matters more depends on how large the
+inputs get and how often the program is read. The rationale then says which way it decides, and why.</p>
+<h2 id="further-reading"><a class="header" href="#further-reading">Further reading</a></h2>
+<p><strong>Moving between paradigms</strong>: Robert Floyd’s Turing Award lecture,
+“<a href="https://doi.org/10.1145/359138.359140">The Paradigms of Programming</a>” (1979), describes
+paradigms as techniques a programmer collects and moves between as a problem demands.</p>
+<h2 id="concept-checks"><a class="header" href="#concept-checks">Concept checks</a></h2>
+<details>
+<summary>One solution to a problem is half the length of another and costs three times as many steps on the largest input. What would a rationale need to say to prefer either?</summary>
+<p>That depends on what the program is for, and the rationale has to say which situation it assumes.
+If the inputs stay near the bounds and the program runs often, the cost difference is the one that
+is felt, and the shorter program has to justify the extra work, for instance by being easier to
+check. If the program is read and changed more often than it is run at scale, the shorter one’s
+directness matters more. In both cases the claim needs its evidence: the counts at several sizes,
+and the parts of each program that make it longer or shorter.</p>
+</details>
+<details>
+<summary>Why does a solution with wrong output have no step count worth comparing?</summary>
+<p>The count measures the work of producing an answer. A program that prints the wrong answer can be
+made as cheap as one likes, for instance by printing nothing, so a low count for it says nothing
+about the problem. Comparing counts is only meaningful between programs that compute the same
+thing.</p>
+</details>
+<details>
+<summary>One solution costs fewer steps than another on the example input but more on every larger input. Which is the better solution?</summary>
+<p>The example is the smallest input, where fixed costs such as reading the input and setting up a
+structure dominate. As the input grows, the way each count grows decides which is lower: a count
+that grows with the square of the input overtakes one that grows linearly, whatever the constants.
+The measurements on several sizes show which way the counts are going, and the bounds say how
+large the inputs get.</p>
+</details>
+<details>
+<summary>Two relational solutions to Prerequisites are measured on different interpreters. Why can their step counts not be compared directly?</summary>
+<p>The cost of computing <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.10903em;">M</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.13889em;">P</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">Δ</span><span class="mclose">)</span></span></span></span> includes the unification attempts and rule instances of the
+engine’s strategy, which differ between correct engines: one that indexes a bound column tries
+fewer facts than one that scans. Each count is an accurate measurement on its own engine, but the
+difference between them mixes the programs’ difference with the engines’. Running both on one
+engine leaves only the programs’ difference.</p>
+</details>
+<details>
+<summary>The Simplify rules never regroup terms, so <code>Add(Add(X, Lit(1)), Lit(2))</code> stays as it is. What would change if a rule rewrote <code>Add(Add(e, Lit(m)), Lit(n))</code> to <code>Add(e, Lit(m + n))</code>?</summary>
+<p>The new rule overlaps with the others: an expression could match it and another rule in different
+places, and the order of rewriting would need checking to be sure every order still reaches the
+same result. The simplified form of some expressions would change, so the expected outputs would
+change with it, and so would the work: a simplifier would have to look two levels down at every
+<code>Add</code>.</p>
+</details>
 
                     </main>
 

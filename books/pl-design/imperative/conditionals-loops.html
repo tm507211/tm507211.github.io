@@ -39,7 +39,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-df70b0b3.js";
+            window.path_to_searchindex_js = "../searchindex-b34de09b.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-7edc4796.js"></script>
@@ -288,7 +288,7 @@ where a value is wanted:</p>
 </code></pre>
 <p>Because the whole form has one value, its two branches have to agree on a type — the result is the
 value of one branch or the other, and one form carries one type. That agreement is a typing rule,
-checked before the program runs; it is the subject of the <a href="../types/type-checker.html">type checker</a><!-- xref:../types/type-checker.md -->,
+checked before the program runs; it is the subject of the <a href="../types/type-checker.html">type checker</a>,
 and the evaluator here runs whichever branch the condition selects without consulting it.</p>
 <p>An <code>if</code> may drop its <code>else</code>:</p>
 <pre><code class="language-text">if x &gt; 0 { print(x) };
@@ -427,7 +427,7 @@ have followed never run. The interpreter already carries such an outcome: the
 <a href="../eval/error-handling.html"><code>Control</code></a> channel <code>eval</code> returns for an error is the one a <code>return</code>
 rides, which is why the <code>?</code> in the loop arms above carries a <code>return</code> straight out of the host loop.</p>
 <p>A <code>return</code> leaves the enclosing function, the subject of
-<a href="../functions/functions.html">Part V</a><!-- xref:../functions/functions.md -->; this chapter shows the
+<a href="../functions/functions.html">Part V</a>; this chapter shows the
 returning outcome travelling out through the loops and blocks in its way, and that part supplies the
 function boundary that catches it and the calls that make an early exit worth writing. That a
 <code>return</code> stands inside a function at all is checked before the program runs — a <code>return</code> with none
@@ -452,7 +452,7 @@ test-at-bottom loop runs its body before the first test. Bridger’s <code>for</
 of walking a list’s elements, and it is bounded where <code>while</code> is not, stopping when the list runs
 out.
 What it does not do is walk an arbitrary producer the way an iterator protocol does; that generality
-rests on the traits and closures of <a href="../functions/functions.html">later parts</a><!-- xref:../functions/functions.md -->,
+rests on the traits and closures of <a href="../functions/functions.html">later parts</a>,
 while a list is the concrete sequence already in hand.</p>
 <p>Beyond running to its end, a loop leaves only by the <code>return</code> of the previous section, which carries
 a value out past the loop and out of the enclosing function. There is no <code>break</code> to leave a loop
