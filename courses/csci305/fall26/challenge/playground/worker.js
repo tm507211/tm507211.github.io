@@ -8,8 +8,12 @@
 let exports = null;
 
 async function load() {
+  // Compile from bytes rather than instantiateStreaming: streaming requires the
+  // server to send Content-Type: application/wasm, which some hosts don't.
   const response = await fetch("bridger.wasm");
-  const { instance } = await WebAssembly.instantiateStreaming(response, {});
+  if (!response.ok) throw new Error(`bridger.wasm: HTTP ${response.status}`);
+  const bytes = await response.arrayBuffer();
+  const { instance } = await WebAssembly.instantiate(bytes, {});
   exports = instance.exports;
 }
 
